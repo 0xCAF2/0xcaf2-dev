@@ -1,9 +1,9 @@
-import { test } from "vite-plus/test"
-import { uth } from "../src/index.ts"
+import { test } from "vite-plus/test";
+import { uth } from "../src/index.ts";
 
 test("uth", () => {
   uth({
-    components: ["tests/test-component.html"],
+    components: ["tests/project-card.html"],
     targetHtml: "tests/test-index.html",
-  })
-})
+  });
+});

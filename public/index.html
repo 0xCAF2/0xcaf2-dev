@@ -1,12 +1,12 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Roki Turner @0xCAF2's website. Under development now.">
-    <title>Roki Turner @0xCAF2</title>
-    
-    <link rel="icon" href="./favicon.png">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Roki Turner @0xCAF2's website. Under development now." />
+    <title>Roki Turner (@0xCAF2)</title>
+
+    <link rel="icon" href="./favicon.png" />
     <style>
       body {
         background-color: #333333;
@@ -14,18 +14,147 @@
       }
       h1 {
         color: #00caf2;
-        font-family: 'Courier New', Courier, monospace;
+        font-family: "Courier New", Courier, monospace;
       }
       h1 span {
         font-size: 0.6em;
         color: #aaaaaa;
       }
+
+      .container {
+        width: 100%;
+        max-width: 720px;
+        margin-inline: auto;
+
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .item {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+
+        width: 100%;
+        padding: 16px;
+        box-sizing: border-box;
+
+        color: inherit;
+        text-decoration: none;
+
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .item .content {
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+      }
+
+      .item img {
+        width: 200px;
+        height: 150px;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      .item:nth-child(even) {
+        flex-direction: row-reverse;
+      }
+
+      .item:hover {
+        background-color: #666666;
+      }
+
+      .item:focus-visible {
+        outline: 2px solid #00caf2;
+        outline-offset: 2px;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          gap: 12px;
+        }
+
+        .item {
+          gap: 12px;
+        }
+
+        .item img {
+          width: 30%;
+          height: auto;
+          aspect-ratio: 4 / 3;
+        }
+      }
     </style>
   </head>
   <body>
-    <h1>Roki Turner <br><span>@0xCAF2</span></h1>
-    <p>Hello, World!</p>
-    <footer>
+    <h1>Roki Turner <br /><span>@0xCAF2</span></h1>
+    <p>Hello! I'm a developer who creates web apps for especially programming learners.</p>
+    <h2>Current Projects:</h2>
+    <div class="container">
+      <a class="item" href="detail/calcium-editor/">
+        <div class="content">
+          <h3>Calcium Editor</h3>
+          <p>A visual programming editor to learn Python in the browser. Built with Blockly.</p>
+        </div>
+        <img src="images/calcium-editor.png" alt="Calcium Editor's screenshot" />
+      </a>
+
+      <a class="item" href="detail/shiba-11/">
+        <div class="content">
+          <h3>Shiba 11</h3>
+          <p>Short articles and columns for programming learners.</p>
+        </div>
+        <img src="images/shiba-11.png" alt="Shiba 11's screenshot" />
+      </a>
+    </div>
+    <h2>Simple Tools:</h2>
+    <div class="container">
+      <a class="item" href="detail/lister/">
+        <div class="content">
+          <h3>Lister</h3>
+          <p>A simple web app to rearrange list items.</p>
+        </div>
+        <img src="images/lister.png" alt="Lister's screenshot" />
+      </a>
+
+      <a class="item" href="detail/paster/">
+        <div class="content">
+          <h3>Paster</h3>
+          <p>A minimum clipboard tool saved in the browser.</p>
+        </div>
+        <img src="images/paster.png" alt="Paster's screenshot" />
+      </a>
+    </div>
+    <footer style="display: grid; place-items: center; gap: 8px; padding: 16px">
+      <!--
+      <p style="font-size: small">
+        Thank you for visiting my website! If you like my work, consider supporting me:
+      </p>
+      <iframe
+        src="https://github.com/sponsors/0xCAF2/button"
+        title="Sponsor 0xCAF2"
+        height="32"
+        width="114"
+        style="border: 0; border-radius: 6px"
+      ></iframe>
+      <p>or</p>
+      <script
+        type="text/javascript"
+        src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js"
+        data-name="bmc-button"
+        data-slug="7I7hdMYP7Y"
+        data-color="#00caf2"
+        data-emoji="📖"
+        data-font="Inter"
+        data-text="Buy me a book"
+        data-outline-color="#000000"
+        data-font-color="#FFFFFF"
+        data-coffee-color="#FFDD00"
+      ></script>-->
       <p>&copy; 2026 Roki Turner</p>
     </footer>
   </body>
