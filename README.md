@@ -1,10 +1,12 @@
 # 0xcaf2-dev
 
-This is [my](https://github.com/0xCAF2) mono repo including web apps.
+This is [my](https://github.com/0xCAF2) mono repo including apps and websites.
 
 ## Contents
 
 - [Home](https://0xcaf2.dev/)
 
-- [Tools](https://0xcaf2.dev/docs/tools/)
-  - [Paster](https://0xcaf2.dev/tools/paster/): simple clipboard in a browser
+- CLI Tools
+  - [uth](https://github.com/0xCAF2/0xcaf2-dev/tree/main/tools/uth):
+    A useless templated HTML generator which renders primitive components with
+    string substitution.
