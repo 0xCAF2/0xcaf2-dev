@@ -41,7 +41,7 @@ function renderComponents(components: Components, targetHtml: string) {
     fragments[fragments.length - 1].indexOf(">") + 1,
   );
 
-  fs.writeFileSync(targetHtml, renderedHtml, "utf-8");
+  fs.writeFileSync(targetHtml.slice(0, -1), renderedHtml, "utf-8");
 }
 
 function renderComponent({ fragment, components }: { fragment: string; components: Components }) {
