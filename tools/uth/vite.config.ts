@@ -19,8 +19,5 @@ export default defineConfig({
       typeCheck: true,
     },
   },
-  fmt: {
-    semi: false,
-    tabWidth: 2
-  },
+  fmt: {},
 });
