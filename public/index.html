@@ -58,13 +58,6 @@
         text-align: left;
       }
 
-      .item img {
-        width: 200px;
-        height: 150px;
-        object-fit: cover;
-        flex-shrink: 0;
-      }
-
       .item:nth-child(even) {
         flex-direction: row-reverse;
       }
@@ -86,19 +79,16 @@
         .item {
           gap: 12px;
         }
-
-        .item img {
-          width: 30%;
-          height: auto;
-          aspect-ratio: 4 / 3;
-        }
       }
     </style>
   </head>
   <body>
     <h1>Roki Turner <br /><span>@0xCAF2</span></h1>
     <p>Hello! I'm a developer who creates web apps for especially programming learners.</p>
-    <a href="work-log/" style="color: #00caf2; text-decoration: none">--&gt; Work Log</a>
+    <p>
+      <a href="work-log/" style="color: #00caf2; text-decoration: none">--&gt; Work Log</a>
+      shows my recent work and updates.
+    </p>
     <!-- <h2>Current Projects:</h2> -->
 
     <h2>Past Projects:</h2>
@@ -130,6 +120,13 @@
           <p>A minimum clipboard tool saved in the browser.</p>
         </div>
       </a>
+
+      <a class="item" href="https://tagger-tool.web.app/">
+        <div class="content">
+          <h3>Tagger</h3>
+          <p>A simple web app to tag items in a list. Built with Flutter.</p>
+        </div>
+      </a>
     </div>
 
     <footer style="display: grid; place-items: center; gap: 8px; padding: 16px">
@@ -157,7 +154,7 @@
         data-font-color="#FFFFFF"
         data-coffee-color="#FFDD00"
       ></script>
-      <p>&copy; 2026 Roki Turner</p>
+      <p>&copy; 2026 <a href="https://github.com/0xCAF2">Roki Turner</a></p>
     </footer>
   </body>
 </html>
