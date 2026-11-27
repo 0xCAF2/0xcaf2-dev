@@ -1,0 +1,49 @@
+{
+  "name": "be",
+  "version": "0.0.0",
+  "description": "A block editor for jsonl.",
+  "homepage": "https://github.com/0xCAF2/0xcaf2-dev/tree/main/lib/be",
+  "bugs": {
+    "url": "https://github.com/0xCAF2/0xcaf2-dev/issues"
+  },
+  "license": "MIT",
+  "author": "Roki Turner <roki@0xcaf2.dev>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xCAF2/0xcaf2-dev.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "dev": "vp pack --watch",
+    "test": "vp test",
+    "check": "vp check",
+    "prepublishOnly": "vp run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "typescript": "^7.0.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+    "vite-plus": "1.8.0"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "bun",
+      "version": "1.4.5",
+      "onFail": "download"
+    }
+  }
+}
