@@ -73,3 +73,5 @@ favicon.png
 
 # Firebase
 .firebaserc
+
+public/ads.txt
