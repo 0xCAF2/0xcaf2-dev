@@ -3,10 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cl | Clipboard Tool</title>
+    <link rel="icon" type="image/png" href="../favicon.png" />
+    <meta name="description" content="A clipboard tool for storing text on the browser." />
+    <title>Cl | Clipboard Tool (v0.0.1)</title>
+    <style>
+      body {
+        font-family: system-ui;
+        background-color: #333;
+        color: #fff;
+      }
+      #paste-button {
+        padding: 0.5em 1em;
+        font-size: 1em;
+        cursor: pointer;
+        background-color: #00caf2;
+        border: none;
+        color: #fff;
+        border-radius: 4px;
+        font-weight: bold;
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <button id="paste-button">Paste from Clipboard</button>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -22,5 +22,8 @@
       "version": "1.4.5",
       "onFail": "download"
     }
+  },
+  "dependencies": {
+    "idb": "^8.0.4"
   }
 }
