@@ -24,6 +24,6 @@
     }
   },
   "dependencies": {
-    "idb": "^8.0.4"
+    "sc": "link:../../lib/sc/src"
   }
 }

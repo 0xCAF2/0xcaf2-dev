@@ -1,25 +1,15 @@
-import { openDB } from "idb";
-
 const pasteButton = document.getElementById("paste-button")!;
 const dbName = "cl";
 
-type Item = {
-  id?: number;
-  content: string;
-};
+import { ScDb } from "sc";
 
-const db = await openDB<Item>(dbName, 1, {
-  upgrade(db) {
-    if (!db.objectStoreNames.contains("items")) {
-      db.createObjectStore("items", { keyPath: "id", autoIncrement: true });
-    }
-  },
-});
+const db = new ScDb();
 
 pasteButton.addEventListener("click", async () => {
   try {
     const text = await navigator.clipboard.readText();
-    await db.add("items", { content: text });
+    console.log(text);
+    console.log(db.init()); // todo: remove this line
   } catch (err) {
     console.error("Failed to read clipboard contents: ", err);
   }
