@@ -1,3 +1,3 @@
 # sc
 
-A simple common library for web apps.
+A small common library for simple web apps.

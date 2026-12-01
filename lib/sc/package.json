@@ -1,7 +1,7 @@
 {
   "name": "sc",
   "version": "0.0.0",
-  "description": "A simple common library for web apps.",
+  "description": "A small common library for simple web apps.",
   "homepage": "https://github.com/0xCAF2/0xcaf2-dev/tree/main/lib/sc",
   "bugs": {
     "url": "https://github.com/0xCAF2/0xcaf2-dev/issues"
