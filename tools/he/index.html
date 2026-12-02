@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="../favicon.png" />
+    <meta
+      name="description"
+      content="An HTML editor for generating a single HTML file with string substitution."
+    />
+    <title>He | HTML Editor</title>
+    <style>
+      body {
+        font-family: system-ui;
+      }
+      #app > * + * {
+        margin-top: 48px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="substitution-text-container">
+        <input type="file" id="substitution-file" accept=".txt" /><br />
+        <label for="substitution-text">Enter substitutions:</label><br />
+        <textarea id="substitution-text"></textarea>
+      </div>
+      <div class="source-file-container">
+        <label for="source-file">Choose an input HTML file to be edited:</label><br />
+        <input type="file" id="source-file" accept=".html,.htm" />
+      </div>
+      <div class="output-container">
+        <button id="save-button" onclick="saveOutput()">Save Output</button>
+        <label for="output-text">Output:</label><br />
+        <textarea id="output-text"></textarea>
+      </div>
+    </div>
+    <script>
+      const substitutionFile = document.getElementById("substitution-file");
+      substitutionFile.addEventListener("change", (event) => {
+        const file = event.target.files?.[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            document.getElementById("substitution-text").value = e.target?.result || "";
+          };
+          reader.readAsText(file);
+        }
+      });
+
+      const sourceFile = document.getElementById("source-file");
+      sourceFile.addEventListener("change", (event) => {
+        const file = event.target.files?.[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const sourceContent = e.target?.result;
+            const substitutions = parseSubstitutions(
+              document.getElementById("substitution-text").value,
+            );
+            const result = substituteStrings(sourceContent, substitutions);
+            document.getElementById("output-text").value = result;
+          };
+          reader.readAsText(file);
+        }
+      });
+
+      function substituteStrings(content, substitutions) {
+        let result = content;
+        for (const [key, value] of Object.entries(substitutions)) {
+          result = result.replace(new RegExp(key, "g"), value);
+        }
+        return result;
+      }
+      function parseSubstitutions(text) {
+        const lines = text.split("\n");
+        const substitutions = {};
+        let currentTarget = "";
+        for (const line of lines) {
+          if (line.startsWith("# ")) {
+            const source = line.slice(2);
+            currentTarget = source;
+            substitutions[currentTarget] = "";
+          } else {
+            substitutions[currentTarget] += line;
+          }
+        }
+        return substitutions;
+      }
+      function saveOutput() {
+        const outputText = document.getElementById("output-text").value;
+        const blob = new Blob([outputText], { type: "text/plain" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "index.html";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    </script>
+  </body>
+</html>
