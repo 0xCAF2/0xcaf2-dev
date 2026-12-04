@@ -15,37 +15,49 @@
       a {
         color: #00caf2;
       }
+      p > small::after {
+        content: "\A";
+        white-space: pre;
+      }
+      p[data-proj] {
+        --proj-name: attr(data-proj);
+
+        > small::after {
+          content: "\A[" var(--proj-name) "] ";
+          white-space: pre;
+        }
+      }
     </style>
   </head>
   <body>
     <h1>Work Log</h1>
     <section id="log-entries">
+      <p data-proj="Mg"><small>[2026.12.04]</small> Started working on new interpreter library.</p>
       <p>
-        <small>[2026.12.03] </small> Prototyping new features of Ne editor as
+        <small>[2026.12.03]</small> Prototyping new features of Ne editor as
         <a href="https://github.com/0xCAF2/shiba-11">Shiba-11</a>.
       </p>
-      <p>
-        <small>[2026.12.02] </small> [He] Implemented initial interface to generate a single HTML
-        file.
+      <p data-proj="He">
+        <small>[2026.12.02]</small> Implemented initial interface to generate a single HTML file.
       </p>
       <p>
-        <small>[2026.12.01] </small> Learned about
+        <small>[2026.12.01]</small> Learned about
         <a href="https://web.dev/learn/css/selectors">CSS selectors</a>.
       </p>
-      <p><small>[2026.11.30] </small> Modified the links for the projects.</p>
-      <p>
-        <small>[2026.11.29] </small> [Cl] Implemented initial interface and basic functionality to
-        read clipboard.
+      <p><small>[2026.11.30]</small> Modified the links for the projects.</p>
+      <p data-proj="Cl">
+        <small>[2026.11.29]</small> Implemented initial interface and basic functionality to read
+        clipboard.
       </p>
-      <p><small>[2026.11.27] </small> Created projects plan for development up to Calcium.</p>
-      <p><small>[2026.11.26] </small> Created new folders for development of Li app and He tool.</p>
-      <p><small>[2026.11.25] </small> Wrote the past projects section for the home.</p>
+      <p><small>[2026.11.27]</small> Created projects plan for development up to Calcium.</p>
+      <p><small>[2026.11.26]</small> Created new folders for development of Li app and He tool.</p>
+      <p><small>[2026.11.25]</small> Wrote the past projects section for the home.</p>
       <p>
-        <small>[2026.11.24] </small> Updated the homepage with new styles and layout. And wrote
+        <small>[2026.11.24]</small> Updated the homepage with new styles and layout. And wrote
         READMEs for the tools and projects.
       </p>
       <p>
-        <small>[2026.11.23] </small> Created "uth" tool which renders primitive components in HTML.
+        <small>[2026.11.23]</small> Created "uth" tool which renders primitive components in HTML.
       </p>
     </section>
     <footer></footer>
