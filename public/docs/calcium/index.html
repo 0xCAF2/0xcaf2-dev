@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calcium Interpreter Language</title>
+    <meta name="description" content="Documentation for the Calcium interpreter language." />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <style>
+      body {
+        background-color: #333;
+        color: #fff;
+      }
+      :root {
+        font-family: Arial, sans-serif, system-ui;
+      }
+      ul > li + li {
+        margin-top: 0.5em;
+      }
+      textarea {
+        background-color: #444;
+        color: #fff;
+        padding: 1em;
+        overflow-x: auto;
+        font-family: Consolas, "Courier New", Courier, monospace;
+      }
+      code {
+        background-color: #444;
+      }
+      pre > code {
+        background-color: #444;
+        display: block;
+        padding: 1em;
+        overflow-x: auto;
+      }
+      code span.comment {
+        color: #999;
+        font-style: italic;
+        display: inline-block;
+        font-size: small;
+      }
+      a {
+        color: #00caf2;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>What is the Calcium interpreter language?</h1>
+      <h2>Core Concepts</h2>
+      <div>
+        <ul>
+          <li>Calcium gets JSON input and interprets it to perform <i>actions</i>.</li>
+          <li>
+            It is designed to be simple and flexible for generating code <b>dynamically</b> or
+            <b>programmatically</b>.
+          </li>
+          <li>
+            For educational purposes, variable names can include whitespaces in natural words.
+          </li>
+        </ul>
+        <p>
+          Calcium uses arrays to represent each line of code. Those arrays correspond to statements,
+          called as "actions" here.
+        </p>
+      </div>
+      <h3>Running JSON as Code</h3>
+      <div>
+        <p>
+          Actions are like mnemonic instructions that tell Calcium what to do. Each action is
+          represented as an array, where the <i>third</i> element is the kind of action, and the
+          rest followings are its arguments. For example,
+        </p>
+        <div>
+          <pre><code id="sample-fib">
+[
+  [1, [], "function", "fib", ["n"]],
+    [2, [], "ifs"],
+      [3, [], "if", ["===", ["var", "n"], ["num", "0"]]],
+        [4, [], "return", ["num", "0"]],
+      [3, [], "else if", ["===", ["var", "n"], ["num", "1"]]],
+        [4, [], "return", ["num", "1"]],
+      [3, [], "else"],
+        [4, [], "return", ["+", ["call", ["var", "fib"], [["-", ["var", "n"], ["num", "1"]]]], ["call", ["var", "fib"], [["-", ["var", "n"], ["num", "2"]]]]]],
+  [1, [], "expr", ["call", ["prop", ["var", "console"], "log"], [["call", ["var", "fib"], [["num", "10"]]]]]],
+  [1, [], "end"]
+]
+        </code>
+      </pre>
+        </div>
+        <p>The code above corresponds to:</p>
+        <div>
+          <pre><code>
+function fib(n) {
+  if (n === 0) {
+    return 0;
+  } else if (n === 1) {
+    return 1;
+  } else {
+    return fib(n - 1) + fib(n - 2);
+  }
+}
+console.log(fib(10));
+      </code></pre>
+        </div>
+      </div>
+      <h3>Try It Now!</h3>
+      <div>
+        <p>You can run the JSON code using the Calcium interpreter on JavaScript environments.</p>
+        <p>
+          <strong>Note: </strong>In this example, custom "print" action is used to output the result
+          instead of the standard <code>console.log()</code>.
+        </p>
+        <div style="display: flex; align-items: center">
+          <textarea id="json-input" rows="10" cols="50"></textarea>
+          <button id="run-button" style="width: 48px; height: 32px; margin: 16px">Run</button>
+          <pre id="output" style="margin-left: 10px"></pre>
+
+          <!-- oxfmt-ignore -->
+          <script>
+            (function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=Object.defineProperty,t=(t,n)=>{let r=Object.setPrototypeOf({},null);for(var i in t)e(r,i,{get:t[i],enumerable:!0});return n&1||e(r,Symbol.toStringTag,{value:`Module`}),n&2?r:Object.preventExtensions(r)},n=class e{indent;line;module;calls;constructor(e,t,n,r=0){this.indent=e,this.line=t,this.module=n,this.calls=r}clone(){return new e(this.indent,this.line,this.module,this.calls)}isLocatedAt(e){return this.indent===e.indent&&this.line===e.line&&this.module===e.module&&this.calls===e.calls}jump(e){this.indent=e.indent,this.line=e.line,this.module=e.module}shift(e){this.indent+=e}skip(e){this.line+=e}},r=class{kind;address;enter;exit;constructor(e,t,n,r){this.kind=e,this.address=t,this.enter=n,this.exit=r,this.address=t.clone()}willEnter(e){e.address=this.address.clone(),this.enter(e)&&(e.address.shift(1),e.blocks.push(this))}didExit(e){return e.blocks.pop(),this.exit(e)}},i=class{addr;act;constructor(e,t){this.addr=e.clone(),this.act=t}},a=class extends Error{},o=class extends Error{keyword;constructor(e){super(`${e} not defined.`),this.keyword=e}},s=class extends Error{},c=class extends Error{},l=class extends Error{},u=class extends Error{},d=class extends Error{},f=class extends Error{name;constructor(e){super(`${e} not found.`),this.name=e}},p=class extends Error{},m=class extends Error{name;constructor(e){super(`${e} does not exist.`),this.name=e}},ee=class extends Error{},h=t({ArrayLiteral:()=>te,Assign:()=>_,BinaryOperator:()=>ne,Call:()=>T,Comment:()=>v,Conditional:()=>y,ExprStmt:()=>b,Expression:()=>w,ForOf:()=>x,Function:()=>S,New:()=>E,Num:()=>D,ObjectLiteral:()=>O,Property:()=>k,Return:()=>C,Statement:()=>g,Subscript:()=>A,UnaryOperator:()=>j,Variable:()=>M}),g=function(e){return e[e.Indent=0]=`Indent`,e[e.Options=1]=`Options`,e[e.Keyword=2]=`Keyword`,e[e.FirstArg=3]=`FirstArg`,e}({}),_=function(e){return e[e.Lhs=3]=`Lhs`,e[e.Rhs=4]=`Rhs`,e}({}),v=function(e){return e[e.Text=3]=`Text`,e}({}),y=function(e){return e[e.Expr=3]=`Expr`,e}({}),b=function(e){return e[e.Expr=3]=`Expr`,e}({}),x=function(e){return e[e.VariableName=3]=`VariableName`,e[e.Iterable=4]=`Iterable`,e}({}),S=function(e){return e[e.Name=3]=`Name`,e[e.Parameters=4]=`Parameters`,e}({}),C=function(e){return e[e.Expr=3]=`Expr`,e}({}),w=function(e){return e[e.Keyword=0]=`Keyword`,e}({}),te=function(e){return e[e.Elements=1]=`Elements`,e}({}),ne=function(e){return e[e.Left=1]=`Left`,e[e.Right=2]=`Right`,e}({}),T=function(e){return e[e.FuncRef=1]=`FuncRef`,e[e.Args=2]=`Args`,e}({}),E=function(e){return e[e.Class=1]=`Class`,e[e.Args=2]=`Args`,e}({}),D=function(e){return e[e.Value=1]=`Value`,e}({}),O=function(e){return e[e.Properties=1]=`Properties`,e}({}),k=function(e){return e[e.ReferredObj=1]=`ReferredObj`,e[e.PropertyName=2]=`PropertyName`,e}({}),A=function(e){return e[e.ReferredObj=1]=`ReferredObj`,e[e.IndexExpr=2]=`IndexExpr`,e}({}),j=function(e){return e[e.Operand=1]=`Operand`,e}({}),M=function(e){return e[e.Name=1]=`Name`,e}({}),N=class{parent;options;dict=new Map;constructor(e,t={canAccessWindow:!1,enableGlobal:!1}){this.parent=e,this.options=t}createModule(){let e=Object.create(null);for(let[t,n]of this.dict.entries())e[t]=n;return e}get(e){return this.dict.get(e)}lookUp(e){if(this.dict.has(e))return this.dict.get(e);if(this.parent!==void 0)return this.parent.lookUp(e);try{if(this.options.canAccessWindow)return window[e];if(this.options.enableGlobal)return global[e];throw new f(e)}catch{throw new f(e)}}register(e,t){this.dict.set(e,t)}get nestingScope(){return this.parent}},P=function(e){return e.Addition=`+`,e.Subtraction=`-`,e.Multiplication=`*`,e.Exponentiation=`**`,e.Division=`/`,e.Remainder=`%`,e.Equal=`===`,e.NotEqual=`!==`,e.GreaterThan=`>`,e.GreaterThanOrEqual=`>=`,e.LessThan=`<`,e.LessThanOrEqual=`<=`,e.And=`&&`,e.Or=`||`,e.BitwiseAnd=`&`,e.BitwiseOr=`|`,e.BitwiseXor=`^`,e.LeftShift=`<<`,e.RightShift=`>>`,e}({}),F=function(e){return e.BitwiseNot=`~`,e.Minus=`-_`,e.Not=`!`,e.TypeOf=`typeof`,e.PreIncrement=`++_`,e.PreDecrement=`--_`,e.PostIncrement=`_++`,e.PostDecrement=`_--`,e}({}),I=class{operator;left;right;constructor(e,t,n){this.operator=e,this.left=t,this.right=n}evaluate(e){let t=e.evaluate(this.left),n=e.evaluate(this.right);switch(this.operator){case`+`:return t+n;case`&&`:return t&&n;case`&`:return t&n;case`|`:return t|n;case`^`:return t^n;case`/`:return t/n;case`===`:return t===n;case`**`:return t**n;case`>`:return t>n;case`>=`:return t>=n;case`<<`:return t<<n;case`<`:return t<n;case`<=`:return t<=n;case`*`:return t*n;case`!==`:return t!==n;case`||`:return t||n;case`%`:return t%n;case`>>`:return t>>n;case`-`:return t-n;default:throw Error(`${this.operator} not implemented`)}}},L=Symbol(`callByUser`),R=class{funcRef;args;returnedValue;isCalled=!1;isReturned=!1;constructor(e,t){this.funcRef=e,this.args=t}evaluate(e){let t=this.args.map(t=>e.evaluate(t)),n=e.evaluate(this.funcRef);if(this.isCalled)return this.isReturned||(this.isReturned=!0,this.returnedValue=e.returnedValue,e.returnedValue=void 0),this.returnedValue;if(this.isCalled=!0,typeof n==`function`){let r=e.thisObj;e.thisObj=void 0;let i=Reflect.get(n,L);return this.returnedValue=i?i().apply(r,t):n.apply(r,t),this.isReturned=!0,this.returnedValue}throw new p}},z=class{klass;args;constructor(e,t){this.klass=e,this.args=t}evaluate(e){return new(e.evaluate(this.klass))(...this.args.map(t=>e.evaluate(t)))}},B=class{referredObj;propertyName;constructor(e,t){this.referredObj=e,this.propertyName=t}assign(e,t){let n=t.evaluate(this.referredObj);n[this.propertyName]=e}evaluate(e){let t=e.evaluate(this.referredObj);if(t==null||typeof t==`boolean`)throw new m(this.propertyName);let n=t[this.propertyName];return typeof n==`function`&&(e.thisObj=t),n}},V=class{referredObj;index;constructor(e,t){this.referredObj=e,this.index=t}assign(e,t){let n=t.evaluate(this.index);if(typeof n!=`number`&&typeof n!=`string`)throw new a;let r=t.evaluate(e),i=t.evaluate(this.referredObj);i[n]=r}evaluate(e){let t=e.evaluate(this.index);if(typeof t!=`number`&&typeof t!=`string`)throw new a;return e.evaluate(this.referredObj)[t]}},H=class{operator;operand;constructor(e,t){this.operator=e,this.operand=t}evaluate(e){let t=e.evaluate(this.operand);switch(this.operator){case`!`:return!t;case`-_`:if(typeof t==`number`||typeof t==`bigint`)return-t;throw Error(`- not supported`);case`~`:if(typeof t==`number`||typeof t==`bigint`)return~t;throw Error(`~ not supported`);case`typeof`:return typeof t;case`++_`:if(typeof t==`number`||typeof t==`bigint`){let n=this.operand,r=t+1;return n.assign(r,e),r}throw Error(`++ not supported`);case`--_`:if(typeof t==`number`||typeof t==`bigint`){let n=this.operand,r=t-1;return n.assign(r,e),r}throw Error(`-- not supported`);case`_++`:if(typeof t==`number`||typeof t==`bigint`){let n=this.operand,r=t+1;return n.assign(r,e),t}throw Error(`++ not supported`);case`_--`:if(typeof t==`number`||typeof t==`bigint`){let n=this.operand,r=t-1;return n.assign(r,e),t}throw Error(`-- not supported`);default:throw Error(`${this.operator} not implemented`)}}},U=class{name;constructor(e){this.name=e}assign(e,t){t.context.register(this.name,e)}evaluate(e){return e.context.lookUp(this.name)}},re=class{address=new n(1,0,`main`);blocks=[];calls=[];code=new Map;context;parser;returnedValue;stack=[];thisObj;constructor(e,t,n=[]){this.code.set(`main`,n),this.context=new N(void 0,t),this.parser=e}evaluate(e){return e instanceof U||e instanceof B||e instanceof V||e instanceof R||e instanceof z||e instanceof I||e instanceof H?e.evaluate(this):e}skipToNextLine(){let e;e:for(;;)for(e=this.address.line+1;;){let t=this.code.get(this.address.module)[e][0],n=this.address.indent-t;if(n>0){for(let e=0;e<n;++e){let e=this.blocks.at(-1).didExit(this);if(e===0)throw new c;if(e===1)continue e}break e}if(n===0)break e;e+=1}this.address.line=e}get currentModule(){return this.code.get(this.address.module)}},W=new Map,G=class{lhs;rhs;constructor(e,t){this.lhs=e,this.rhs=t}execute(e){let t=e.evaluate(this.rhs);this.lhs.assign(t,e)}};W.set(`=`,(e,t)=>new G(t.readRef(e[3]),t.readExpr(e[4])));var K=class{execute(e){for(;;){let t=e.blocks.pop();if(t?.kind===`While`||t?.kind===`For`){e.address.shift(-1);break}if(t?.kind===`IfContainer`||t?.kind===`IfOrElseIfOrElse`)e.address.shift(-1);else throw new l}}};W.set(`break`,()=>new K);var q=class{text;constructor(e){this.text=e}execute(e){}};W.set(`//`,e=>new q(e[3]));var J=class{execute(e){for(;;){let t=e.blocks.pop();if(t?.kind===`While`||t?.kind===`For`){t.willEnter(e);break}if(t?.kind===`IfContainer`||t?.kind===`IfOrElseIfOrElse`)e.address.shift(-1);else throw new u}}};W.set(`continue`,()=>new J);var Y=class{execute(e){this.isSatisfied(e)&&new r(`IfOrElseIfOrElse`,e.address,()=>!0,e=>(e.address.shift(-2),e.blocks.pop(),1)).willEnter(e)}},X=class extends Y{isSatisfied(e){return!0}};W.set(`else`,()=>new X);var Z=class extends Y{condition;constructor(e){super(),this.condition=e}isSatisfied(e){return!!e.evaluate(this.condition)}};W.set(`if`,(e,t)=>new Z(t.readExpr(e[3])));var ie=class extends Z{};W.set(`else if`,(e,t)=>new ie(t.readExpr(e[3])));var Q=class{execute(e){}};W.set(`end`,()=>new Q);var ae=class{expr;constructor(e){this.expr=e}execute(e){e.evaluate(this.expr)}};W.set(`expr`,(e,t)=>new ae(t.readExpr(e[3])));var oe=class{variableName;iterable;constructor(e,t){this.variableName=e,this.iterable=t}execute(e){let t=e.evaluate(this.iterable)[Symbol.iterator](),n=new r(`For`,e.address,e=>{let n=t.next();return!n.done&&(e.context.register(this.variableName,n.value),!0)},e=>(n.willEnter(e),1));n.willEnter(e)}};W.set(`for of`,(e,t)=>new oe(e[3],t.readExpr(e[4])));var se=class{funcName;params;constructor(e,t){this.funcName=e,this.params=t}execute(e){let t=e.address.clone(),n=e.context,i=this.params,a=!1;function o(...o){let c=e.address.clone(),l=new N(n,n?.options);i.forEach((e,t)=>l.register(e,o[t]));let u=t.clone();u.calls=c.calls+1;let f=!1;if(new r(`Call`,u,e=>(e.stack.push(e.context),e.context=l,!0),e=>(e.address.jump(c),--e.address.calls,e.address.shift(0),e.address.skip(-1),e.context=e.stack.pop(),f=!0,1)).willEnter(e),a)throw new s;{for(;!f;){e.skipToNextLine();let t=e.currentModule.length-1;if(e.address.indent===0){if(!(e.parser.readStmt(e.currentModule.at(-1))instanceof Q))throw new d;break}if(e.address.line>=t)break;let n=e.currentModule[e.address.line];e.parser.readStmt(n).execute(e)}e.skipToNextLine();let t=e.returnedValue;return e.returnedValue=void 0,t}}Reflect.set(o,L,function(){return a=!0,(...e)=>o(...e)}),e.context.register(this.funcName,o)}};W.set(`function`,e=>new se(e[3],e[4]));var ce=class{execute(e){new r(`IfContainer`,e.address,()=>!0,e=>(e.address.shift(-1),2)).willEnter(e)}};W.set(`ifs`,()=>new ce);var $=class{hasExplicitValue;expr;constructor(...e){e.length===0?this.hasExplicitValue=!1:(this.hasExplicitValue=!0,this.expr=e[0])}execute(e){for(e.returnedValue=e.evaluate(this.expr);;){let t=e.blocks.at(-1);if(t.kind===`Call`){t.didExit(e);return}e.blocks.pop()}}};W.set(`return`,(e,t)=>e.length<=3?new $:new $(t.readExpr(e[3])));var le=class{condition;constructor(e){this.condition=e}execute(e){let t=new r(`While`,e.address,e=>!!e.evaluate(this.condition),e=>(t.willEnter(e),1));t.willEnter(e)}};W.set(`while`,(e,t)=>new le(t.readExpr(e[3])));var ue=class{table;exprParser;constructor(e,t){this.table=e,this.exprParser=t}readStmt(e){let t=e[2],n=this.table.get(t)?.(e,this.exprParser);if(n===void 0)throw new o(t);return n}},de=class{readArgs(e){let t=[];for(let n of e)t.push(this.readExpr(n));return t}readBinOp(e,t){return new I(e,this.readExpr(t[1]),this.readExpr(t[2]))}readExpr(e){if(typeof e==`string`||typeof e==`boolean`||e===null)return e;let t=e[0];if(t===`num`){let t=e[1].replace(/_/g,``);return t.includes(`.`)||/[eE]/.test(t)?parseFloat(t):/^0[bB]/.test(t)?parseInt(t.slice(2),2):/^0[oO]/.test(t)?parseInt(t.slice(2),8):/^0[xX]/.test(t)?parseInt(t.slice(2),16):parseInt(t,10)}if(t===`array`)return e[1].map(e=>this.readExpr(e));if(t===`object`){let t=e[1],n={};for(let[e,r]of t)n[e]=this.readExpr(r);return n}if(t===`var`||t===`prop`||t===`sub`)return this.readRef(e);if(t===`call`)return new R(this.readRef(e[1]),this.readArgs(e[2]));if(t===`new`)return new z(this.readRef(e[1]),this.readArgs(e[2]));if(Object.values(P).includes(t))return this.readBinOp(t,e);if(Object.values(F).includes(t))return this.readUnOp(t,e);throw new ee}readRef(e){let t=e[0];if(t===`var`)return new U(e[1]);if(t===`prop`)return new B(this.readRef(e[1]),e[2]);if(t===`sub`)return new V(this.readRef(e[1]),this.readExpr(e[2]));throw Error(`Not implemented`)}readUnOp(e,t){return new H(e,this.readExpr(t[1]))}},fe=class{env;constructor(e,t={canAccessWindow:!1,enableGlobal:!1},n=new ue(W,new de)){let r;r=typeof e==`string`?JSON.parse(e):e,this.env=new re(n,t,r)}defineAction(e,t){this.env.parser.table.set(e,t)}defineExternalFunction(e,t){this.env.context.register(e,t)}loadModule(e,t){let n;n=typeof t==`string`?JSON.parse(t):t,this.env.code.set(e,n);let r=new N,i=this.env.context;this.env.context=r;let a=this.env.address.clone();this.env.address.module=e,this.env.address.line=0,this.env.address.indent=1,this.run(),this.env.context=i,this.env.address=a,this.env.context.register(e,r.createModule())}run(){for(;;){let e=this.step();if(e!==1)return e}}step(){let e=this.env.code.get(this.env.address.module).length-1;if(this.env.address.indent===0||this.env.address.line>e)return 2;let t=this.currentLine,n=this.env.parser.readStmt(t),r=this.env.address.clone();this.env.calls.length>0&&r.isLocatedAt(this.env.calls.at(-1).addr)&&(n=this.env.calls.pop().act);try{n.execute(this.env)}catch(e){if(e instanceof s)this.env.calls.push(new i(r,n));else throw e}if(n instanceof Q)return 2;this.env.skipToNextLine();let a=this.currentLine,o=a[2];for(;o===`ifs`||o===`//`;)n=this.env.parser.readStmt(a),n.execute(this.env),this.env.skipToNextLine(),a=this.currentLine,o=a[2];return 1}get currentLine(){return this.env.code.get(this.env.address.module)[this.env.address.line]}},pe=class{arg;constructor(e){this.arg=e}execute(e){let t=e.evaluate(this.arg);document.getElementById(`output`).textContent+=String(t)}};function me(e){let t=new fe(e);return t.defineAction(`print`,(e,t)=>new pe(t.readExpr(e[h.Statement.FirstArg]))),t.run()};
+
+            const jsonInput = document.getElementById("json-input");
+            jsonInput.value = document.getElementById("sample-fib").textContent.replace(`[1, [], "expr", ["call", ["prop", ["var", "console"], "log"], [["call", ["var", "fib"], [["num", "10"]]]]]],`, `[1, [], "print", ["call", ["var", "fib"], [["num", "10"]]]],`);
+
+            document.getElementById("run-button").addEventListener("click", function () {
+              const output = document.getElementById("output");
+              output.textContent = "";
+              const input = document.getElementById("json-input").value;
+              try {
+                me(input);
+              } catch (e) {
+                output.textContent = "Error: " + e.message;
+              }
+            });
+          </script>
+        </div>
+        <p>
+          <small
+            >Hint: Change the value of <code>["num", "10"]</code> at last position of the JSON to
+            different numbers as a string (e.g. <code>["num", "8"]</code>) to see how the output
+            changes.</small
+          >
+        </p>
+      </div>
+
+      <h2>Getting Started</h2>
+      <div>
+        <ul>
+          <li>
+            Calcium is available as npm package. Install it via <code>npm install calcium-js</code>.
+          </li>
+          <li>
+            To use Calcium, import a <code>Runtime</code> class from the package:
+            <code>import { Runtime } from "calcium-js";</code>
+          </li>
+          <li>
+            The <strong><i>subset</i></strong> of JavaScript code can be converted to Calcium code.
+          </li>
+        </ul>
+      </div>
+      <div>
+        <p>
+          After importing the <code>Runtime</code>, its instance accepts Calcium code and some
+          options as arguments.
+        </p>
+        <div>
+          <pre><code>import { Runtime } from "calcium-js";
+import { convert } from "calcium-js/tool";
+
+const code = convert(`console.log("Hello, World.")`); <span class="comment">// Get JSON representation of Calcium code from JS code</span>
+const runtime = new Runtime(code, {
+  canAccessWindow: true, <span class="comment">// Allow access to the window object in browser</span>
+  enableGlobal: true, <span class="comment">// Allow access to the global object in node environment</span>
+});
+runtime.defineAction("yourActionName", (stmt, exprParser) => {
+  <span class="comment">// Define your action logic here</span>
+});
+runtime.run(); <span class="comment">// Execute the Calcium code</span>
+</code></pre>
+        </div>
+      </div>
+
+      <h2>Actions in Calcium</h2>
+      <div>
+        <ul>
+          <li>
+            Basic actions such as <code>while</code>, <code>if</code>, and <code>function</code> are
+            available in TypeScript implementation.
+          </li>
+          <li>
+            Custom actions can be defined using the <code>defineAction()</code> method on the
+            runtime instance.
+          </li>
+          <li>
+            There is
+            <a href="https://github.com/0xCAF2/calciumpy"
+              >another implementation of Calcium written in Python</a
+            >, which has similar capabilities, but the built-in actions may differ slightly.
+          </li>
+        </ul>
+      </div>
+      <div>
+        <p>
+          When defining custom actions, the <code>defineAction()</code> method allows you to specify
+          the logic for handling specific Calcium statements. It receives the statement and an
+          expression parser as arguments to implement custom behavior based on the statement's
+          content.<br />
+          The statement, represented as a JSON array in Calcium code, contains the block level as
+          the <i>first</i> element, which indicates the nesting level of the statement within the
+          code structure. It must be the number type.<br />
+        </p>
+      </div>
+
+      <h2>Applications</h2>
+      <div>
+        <ul>
+          <li>
+            <a href="https://0xcaf2.github.io/calcium-editor/en/">Caed</a> uses calciumpy for
+            execution of the code which is generated by the block editor.
+          </li>
+        </ul>
+      </div>
+    </main>
+    <footer></footer>
+  </body>
+</html>
