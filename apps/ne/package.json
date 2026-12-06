@@ -24,6 +24,8 @@
     }
   },
   "dependencies": {
-    "calcium-js": "^0.10.1"
+    "@preact/signals": "^2.11.4",
+    "calcium-js": "^0.11.0",
+    "preact": "^11.3.0"
   }
 }
