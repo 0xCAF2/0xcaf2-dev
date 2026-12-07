@@ -70,7 +70,7 @@ export function Ne() {
             worker.onerror = (error) => {
               console.error("Worker error:", error.lineno, error.message);
             };
-            worker.postMessage({ code2 });
+            worker.postMessage({ code: code2 });
           }}
         >
           Run
@@ -104,7 +104,7 @@ export function Ne() {
           worker.onerror = (error) => {
             console.error("Worker error:", error.lineno, error.message);
           };
-          worker.postMessage({ code2 });
+          worker.postMessage({ code: code2 });
         }}
       >
         Run
