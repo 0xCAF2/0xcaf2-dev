@@ -1,0 +1,52 @@
+{
+  "name": "ne-worker",
+  "version": "0.0.1",
+  "description": "A webworker for the Ne app.",
+  "homepage": "https://github.com/0xCAF2/0xcaf2-dev#readme",
+  "bugs": {
+    "url": "https://github.com/0xCAF2/0xcaf2-dev/issues"
+  },
+  "license": "MIT",
+  "author": "Roki Turner <roki@0xcaf2.dev>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xCAF2/0xcaf2-dev.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun build src/index.ts --ourdir dist",
+    "dev": "vp pack --watch",
+    "test": "vp test",
+    "check": "vp check",
+    "prepublishOnly": "vp run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
+    "vite-plus": "1.9.0"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "bun",
+      "version": "1.4.5",
+      "onFail": "download"
+    }
+  },
+  "dependencies": {
+    "calcium-js": "^0.11.0"
+  }
+}

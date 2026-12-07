@@ -1,8 +1,8 @@
 import { Runtime, Index } from "calcium-js";
-import { Html } from "./custom-action/html";
-import { Tag } from "./custom-action/tag";
-import { StaticText } from "./custom-action/static-text";
-import { VDom } from "./v-dom";
+import { Html } from "./custom-action/html.ts";
+import { Tag } from "./custom-action/tag.ts";
+import { StaticText } from "./custom-action/static-text.ts";
+import { VDom } from "./v-dom.ts";
 
 export function runCode(code: string): VDom {
   const runtime = new Runtime(code);
