@@ -19,10 +19,10 @@ export function TextEditor(props: { code: Signal<string> }) {
   ]`;
   const sampleCode2 = `[
     [1, [], "html"],
-    [2, [], "while", true],
+    [2, [], "for of", "i", ["array", [["num", "1"], ["num", "2"], ["num", "3"]]]],
     [3, [], "<>", "div"],
     [4, [], "<>", "p"],
-    [5, [], "t", "Hello, Code2."],
+    [5, [], "t", ["+", "Hello, ", ["var", "i"]]],
     [1, [], "end"]
   ]`;
 
