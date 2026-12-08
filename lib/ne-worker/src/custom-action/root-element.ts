@@ -1,8 +1,7 @@
 import type { Action, Environment } from "calcium-js";
-import { TagBlock } from "../tag-block";
-import { VDom } from "../v-dom";
+import { TagBlock } from "../tag-block.ts";
 
-export class Html implements Action {
+export class RootElement implements Action {
   execute(env: Environment): void {
     // const root = new VDom({ tagName: "div" });
     // env.customData.set("parent", root);

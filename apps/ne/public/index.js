@@ -1036,16 +1036,16 @@ class TagBlock extends Block {
   }
 }
 
-// src/custom-action/html.ts
-class Html {
+// src/custom-action/root-element.ts
+class RootElement {
   execute(env) {
     const rootTagBlock = new TagBlock("div", env.address);
     rootTagBlock.willEnter(env);
   }
 }
 
-// src/custom-action/tag.ts
-class Tag {
+// src/custom-action/regular-element.ts
+class RegularElement {
   tagName;
   constructor(tagName) {
     this.tagName = tagName;
@@ -1105,15 +1105,31 @@ class Style {
   }
 }
 
+// src/custom-action/void-element.ts
+class VoidElement {
+  tagName;
+  constructor(tagName) {
+    this.tagName = tagName;
+  }
+  execute(env) {
+    if (!["br", "img", "input", "hr", "meta", "link"].includes(this.tagName)) {
+      console.error(`Tag <${this.tagName}> is not a void element.`);
+      return;
+    }
+    const parent = env.customData.get("parent");
+    parent.children.push(new VNode({ tagName: this.tagName }));
+  }
+}
+
 // src/run-code.ts
 function runCode(code) {
   const runtime = new Runtime(code);
   runtime.defineAction("html", () => {
-    return new Html;
+    return new RootElement;
   });
-  runtime.defineAction("tag", (stmt) => {
+  runtime.defineAction("<>", (stmt) => {
     const tagName = stmt[indexes_exports.Statement.FirstArg];
-    return new Tag(tagName);
+    return new RegularElement(tagName);
   });
   runtime.defineAction("t", (stmt, exprParser) => {
     const text = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
@@ -1124,10 +1140,14 @@ function runCode(code) {
     const value = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
     return new Attribute(name, value);
   });
-  runtime.defineAction("s", (stmt, exprParser) => {
+  runtime.defineAction(":", (stmt, exprParser) => {
     const name = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
     const value = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
     return new Style(name, value);
+  });
+  runtime.defineAction("/>", (stmt) => {
+    const tagName = stmt[indexes_exports.Statement.FirstArg];
+    return new VoidElement(tagName);
   });
   runtime.run();
   return runtime.env.customData.get("parent");

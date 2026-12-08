@@ -1,7 +1,7 @@
 import type { Action, Environment } from "calcium-js";
-import { TagBlock } from "../tag-block";
+import { TagBlock } from "../tag-block.ts";
 
-export class Tag implements Action {
+export class RegularElement implements Action {
   public readonly tagName: string;
 
   constructor(tagName: string) {

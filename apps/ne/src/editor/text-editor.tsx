@@ -4,23 +4,24 @@ export function TextEditor(props: { code: Signal<string> }) {
   const { code } = props;
   const sampleCode = `[
     [1, [], "html"],
-    [2, [], "tag", "div"],
-    [3, [], "tag", "p"],
-    [4, [], "s", "color", "red"],
+    [2, [], "<>", "div"],
+    [3, [], "<>", "p"],
+    [4, [], ":", "color", "red"],
     [4, [], "t", "Hello, World."],
-    [4, [], "tag", "a"],
+    [4, [], "/>", "br"],
+    [4, [], "<>", "a"],
     [5, [], "at", "href", "https://github.com/0xCAF2"],
     [5, [], "t", "See you later."],
     [3, [], "=", ["var", "x"], ["num", "42"]],
-    [3, [], "tag", "p"],
+    [3, [], "<>", "p"],
     [4, [], "t", ["var", "x"]],
     [1, [], "end"]
   ]`;
   const sampleCode2 = `[
     [1, [], "html"],
     [2, [], "while", true],
-    [3, [], "tag", "div"],
-    [4, [], "tag", "p"],
+    [3, [], "<>", "div"],
+    [4, [], "<>", "p"],
     [5, [], "t", "Hello, Code2."],
     [1, [], "end"]
   ]`;
