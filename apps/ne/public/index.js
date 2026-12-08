@@ -1002,8 +1002,8 @@ var Runtime = class {
     return this.env.code.get(this.env.address.module)[this.env.address.line];
   }
 };
-// src/v-dom.ts
-class VDom {
+// src/v-node.ts
+class VNode {
   tagName;
   children = [];
   content;
@@ -1020,7 +1020,7 @@ class TagBlock extends Block {
     let parentTag;
     super(Kind.Custom, addr, (env) => {
       parentTag = env.customData.get("parent");
-      env.customData.set("parent", new VDom({ tagName: this.tagName }));
+      env.customData.set("parent", new VNode({ tagName: this.tagName }));
       return true;
     }, (env) => {
       if (parentTag && env.customData.get("parent") !== parentTag) {
@@ -1067,7 +1067,7 @@ class StaticText {
   execute(env) {
     const parent = env.customData.get("parent");
     const text = env.evaluate(this.text)?.toString();
-    parent.children.push(new VDom({ content: text }));
+    parent.children.push(new VNode({ content: text }));
   }
 }
 
@@ -1081,7 +1081,7 @@ function runCode(code) {
     const tagName = stmt[indexes_exports.Statement.FirstArg];
     return new Tag(tagName);
   });
-  runtime.defineAction("st", (stmt, exprParser) => {
+  runtime.defineAction("t", (stmt, exprParser) => {
     const text = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
     return new StaticText(text);
   });

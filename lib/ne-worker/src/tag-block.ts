@@ -1,18 +1,18 @@
 import { Address, Block, Kind, Result } from "calcium-js";
-import { VDom } from "./v-dom";
+import { VNode } from "./v-node.ts";
 
 export class TagBlock extends Block {
   public readonly tagName: string;
 
   constructor(tagName: string, addr: Address) {
-    let parentTag: VDom | undefined;
+    let parentTag: VNode | undefined;
 
     super(
       Kind.Custom,
       addr,
       (env) => {
         parentTag = env.customData.get("parent");
-        env.customData.set("parent", new VDom({ tagName: this.tagName }));
+        env.customData.set("parent", new VNode({ tagName: this.tagName }));
         return true;
       },
       (env) => {

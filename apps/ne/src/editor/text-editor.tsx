@@ -6,10 +6,10 @@ export function TextEditor(props: { code: Signal<string> }) {
     [1, [], "html"],
     [2, [], "tag", "div"],
     [3, [], "tag", "p"],
-    [4, [], "st", "Hello, World."],
+    [4, [], "t", "Hello, World."],
     [3, [], "=", ["var", "x"], ["num", "42"]],
     [3, [], "tag", "p"],
-    [4, [], "st", ["var", "x"]],
+    [4, [], "t", ["var", "x"]],
     [1, [], "end"]
   ]`;
   const sampleCode2 = `[
@@ -17,7 +17,7 @@ export function TextEditor(props: { code: Signal<string> }) {
     [2, [], "while", true],
     [3, [], "tag", "div"],
     [4, [], "tag", "p"],
-    [5, [], "st", "Hello, Code2."],
+    [5, [], "t", "Hello, Code2."],
     [1, [], "end"]
   ]`;
 

@@ -13,7 +13,7 @@ export function runCode(code: string): VNode {
     const tagName = stmt[Index.Statement.FirstArg];
     return new Tag(tagName);
   });
-  runtime.defineAction("st", (stmt, exprParser) => {
+  runtime.defineAction("t", (stmt, exprParser) => {
     const text = exprParser.readExpr(stmt[Index.Statement.FirstArg]);
     return new StaticText(text);
   });
