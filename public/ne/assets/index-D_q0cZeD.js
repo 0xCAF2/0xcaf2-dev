@@ -14,9 +14,9 @@
     [1, [], "end"]
   ]`},children:`Load Sample Code 1`}),$(`button`,{onClick:()=>{t.value=`[
     [1, [], "html"],
-    [2, [], "while", true],
+    [2, [], "for of", "i", ["array", [["num", "1"], ["num", "2"], ["num", "3"]]]],
     [3, [], "<>", "div"],
     [4, [], "<>", "p"],
-    [5, [], "t", "Hello, Code2."],
+    [5, [], "t", ["+", "Hello, ", ["var", "i"]]],
     [1, [], "end"]
   ]`},children:`Load Sample Code 2`}),$(`textarea`,{style:{width:`480px`,height:`300px`},value:t.value,onInput:e=>{t.value=e.target.value}})]})}function et(e){let{code:t,result:n}=e,r={width:`64px`,height:`64px`},i=Q(!1),a=Q(new tt(i,n));return ye(()=>{t.value&&i.value&&a.value.run(t.value)},[t.value]),$(`div`,{style:{display:`flex`},children:[$(`button`,{style:r,disabled:i.value,onClick:()=>{a.value.run(t.value),i.value=!0},children:`Run`}),$(`button`,{style:{...r,marginLeft:`16px`},disabled:!i.value,onClick:()=>{a.value.stop(),i.value=!1},children:`Stop`})]})}var tt=class{worker=null;isRunning;result;constructor(e,t){this.isRunning=e,this.result=t}run(e){this.worker&&(this.worker.terminate(),this.result.value=null);let t=new Worker(`/ne/index.js`);this.worker=t,t.onmessage=e=>{console.log(e.data.result),this.result.value=e.data.result},t.onerror=e=>{console.error(`Worker error:`,e.lineno,e.message)},onerror=e=>{console.error(`Error:`,e)},this.isRunning.value=!0,this.worker.postMessage({code:e})}stop(){this.worker&&=(this.worker.terminate(),null),this.isRunning.value=!1}};function nt(){let e=Q(null),t=Q(``);return e.value?$(`div`,{children:[$(et,{code:t,result:e}),$($e,{code:t}),P(e.value)]}):$(`div`,{children:[$(et,{code:t,result:e}),$($e,{code:t}),$(`p`,{children:`Loading...`})]})}N($(nt,{}),document.getElementById(`app`));
