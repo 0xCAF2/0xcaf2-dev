@@ -1007,6 +1007,8 @@ class VNode {
   tagName;
   children = [];
   content;
+  attributes = {};
+  styles = {};
   constructor({ tagName, content }) {
     this.tagName = tagName;
     this.content = content;
@@ -1071,6 +1073,38 @@ class StaticText {
   }
 }
 
+// src/custom-action/attribute.ts
+class Attribute {
+  name;
+  value;
+  constructor(name, value) {
+    this.name = name;
+    this.value = value;
+  }
+  execute(env) {
+    const parent = env.customData.get("parent");
+    const name = env.evaluate(this.name);
+    const value = env.evaluate(this.value);
+    parent.attributes[name] = value;
+  }
+}
+
+// src/custom-action/style.ts
+class Style {
+  name;
+  value;
+  constructor(name, value) {
+    this.name = name;
+    this.value = value;
+  }
+  execute(env) {
+    const parent = env.customData.get("parent");
+    const name = env.evaluate(this.name);
+    const value = env.evaluate(this.value);
+    parent.styles[name] = value;
+  }
+}
+
 // src/run-code.ts
 function runCode(code) {
   const runtime = new Runtime(code);
@@ -1084,6 +1118,16 @@ function runCode(code) {
   runtime.defineAction("t", (stmt, exprParser) => {
     const text = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
     return new StaticText(text);
+  });
+  runtime.defineAction("at", (stmt, exprParser) => {
+    const name = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
+    const value = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
+    return new Attribute(name, value);
+  });
+  runtime.defineAction("s", (stmt, exprParser) => {
+    const name = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
+    const value = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
+    return new Style(name, value);
   });
   runtime.run();
   return runtime.env.customData.get("parent");
