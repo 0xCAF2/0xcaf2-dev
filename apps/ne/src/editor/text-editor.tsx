@@ -1,0 +1,49 @@
+import type { Signal } from "@preact/signals";
+
+export function TextEditor(props: { code: Signal<string> }) {
+  const { code } = props;
+  const sampleCode = `[
+    [1, [], "html"],
+    [2, [], "tag", "div"],
+    [3, [], "tag", "p"],
+    [4, [], "st", "Hello, World."],
+    [3, [], "=", ["var", "x"], ["num", "42"]],
+    [3, [], "tag", "p"],
+    [4, [], "st", ["var", "x"]],
+    [1, [], "end"]
+  ]`;
+  const sampleCode2 = `[
+    [1, [], "html"],
+    [2, [], "while", true],
+    [3, [], "tag", "div"],
+    [4, [], "tag", "p"],
+    [5, [], "st", "Hello, Code2."],
+    [1, [], "end"]
+  ]`;
+
+  return (
+    <div>
+      <button
+        onClick={() => {
+          code.value = sampleCode;
+        }}
+      >
+        Load Sample Code 1
+      </button>
+      <button
+        onClick={() => {
+          code.value = sampleCode2;
+        }}
+      >
+        Load Sample Code 2
+      </button>
+      <textarea
+        style={{ width: "480px", height: "300px" }}
+        value={code.value}
+        onInput={(e) => {
+          code.value = (e.target as HTMLTextAreaElement).value;
+        }}
+      />
+    </div>
+  );
+}

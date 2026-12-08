@@ -2,9 +2,9 @@ import { Runtime, Index } from "calcium-js";
 import { Html } from "./custom-action/html.ts";
 import { Tag } from "./custom-action/tag.ts";
 import { StaticText } from "./custom-action/static-text.ts";
-import { VDom } from "./v-dom.ts";
+import { VNode } from "./v-node.ts";
 
-export function runCode(code: string): VDom {
+export function runCode(code: string): VNode {
   const runtime = new Runtime(code);
   runtime.defineAction("html", () => {
     return new Html();
@@ -18,5 +18,5 @@ export function runCode(code: string): VDom {
     return new StaticText(text);
   });
   runtime.run(); // may include an infinite loop
-  return runtime.env.customData.get("parent") as VDom;
+  return runtime.env.customData.get("parent") as VNode;
 }

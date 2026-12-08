@@ -1,124 +1,27 @@
-import { renderVDom } from "./live-view/render-vdom";
+import { renderVNode } from "./live-view/render-vnode";
 import { useSignal } from "@preact/signals";
-import type { VDom } from "./live-view/v-dom";
+import type { VNode } from "./live-view/v-node";
+import { TextEditor } from "./editor/text-editor";
+import { ControllerMenu } from "./live-view/controller-menu";
 
 export function Ne() {
-  const code = [
-    [1, [], "html"],
-    [2, [], "tag", "div"],
-    [3, [], "tag", "p"],
-    [4, [], "st", "Hello, World."],
-    [3, [], "=", ["var", "x"], ["num", "42"]],
-    [3, [], "tag", "p"],
-    [4, [], "st", ["var", "x"]],
-    [1, [], "end"],
-  ];
-  const code2 = [
-    [1, [], "html"],
-    [2, [], "while", true],
-    [3, [], "tag", "div"],
-    [4, [], "tag", "p"],
-    [5, [], "st", "Hello, Code2."],
-    [1, [], "end"],
-  ];
-
-  const result = useSignal<VDom | null>(null);
-  let worker: Worker | null = null;
-
-  if (!result.value) {
-    console.log("Result is not yet available");
-  } else {
-    console.log("Result is available:", result.value);
-  }
-
-  if (!result.value) {
-    worker = new Worker("/index.js");
-
-    worker.onmessage = (event) => {
-      console.log(event.data.result);
-      result.value = event.data.result;
-    };
-
-    worker.onerror = (error) => {
-      console.error("Worker error:", error.lineno, error.message);
-    };
-
-    onerror = (error) => {
-      console.error("Error:", error);
-    };
-
-    console.log("Posting code to worker");
-    worker.postMessage({ code });
-
-    console.log(result.value);
-  }
+  const result = useSignal<VNode | null>(null);
+  const code = useSignal("");
 
   if (result.value) {
     return (
-      <>
-        {renderVDom(result.value)}
-        <button
-          onClick={() => {
-            worker?.terminate();
-            worker = new Worker("/index.js");
-            result.value = null;
-            console.log("Next run: Worker terminated and result reset");
-            worker.onmessage = (event) => {
-              console.log(event.data.result);
-              result.value = event.data.result;
-            };
-            worker.onerror = (error) => {
-              console.error("Worker error:", error.lineno, error.message);
-            };
-            worker.postMessage({ code: code2 });
-          }}
-        >
-          Run
-        </button>
-        <button
-          onClick={() => {
-            worker?.terminate();
-            worker = null;
-            result.value = null;
-            console.log("Worker terminated and result reset");
-          }}
-        >
-          Stop
-        </button>
-      </>
+      <div>
+        <ControllerMenu code={code} result={result} />
+        <TextEditor code={code} />
+        {renderVNode(result.value)}
+      </div>
     );
   }
   return (
     <div>
+      <ControllerMenu code={code} result={result} />
+      <TextEditor code={code} />
       <p>Loading...</p>
-      <button
-        onClick={() => {
-          worker?.terminate();
-          worker = new Worker("/index.js");
-          result.value = null;
-          console.log("Next run: Worker terminated and result reset");
-          worker.onmessage = (event) => {
-            console.log(event.data.result);
-            result.value = event.data.result;
-          };
-          worker.onerror = (error) => {
-            console.error("Worker error:", error.lineno, error.message);
-          };
-          worker.postMessage({ code: code2 });
-        }}
-      >
-        Run
-      </button>
-      <button
-        onClick={() => {
-          worker?.terminate();
-          worker = null;
-          result.value = null;
-          console.log("Worker terminated and result reset");
-        }}
-      >
-        Stop
-      </button>
     </div>
   );
 }

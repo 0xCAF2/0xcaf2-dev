@@ -1092,6 +1092,6 @@ function runCode(code) {
 // src/index.ts
 onmessage = (event) => {
   const code = event.data.code;
-  const result = runCode(JSON.stringify(code));
+  const result = runCode(code);
   postMessage({ result });
 };
