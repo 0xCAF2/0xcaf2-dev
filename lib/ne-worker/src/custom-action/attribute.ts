@@ -13,7 +13,10 @@ export class Attribute implements Action {
   execute(env: Environment) {
     const parent = env.customData.get("parent")! as VNode;
     const name = env.evaluate(this.name) as string;
-    const value = env.evaluate(this.value) as string;
-    parent.attributes[name] = value;
+    if (name.toLowerCase().startsWith("on")) {
+      console.error(`Event attributes are not supported: ${name}`);
+      return;
+    }
+    parent.attributes[name] = () => env.evaluate(this.value) as string;
   }
 }

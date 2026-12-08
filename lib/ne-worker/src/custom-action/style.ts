@@ -13,7 +13,6 @@ export class Style implements Action {
   execute(env: Environment) {
     const parent = env.customData.get("parent")! as VNode;
     const name = env.evaluate(this.name) as string;
-    const value = env.evaluate(this.value) as string;
-    parent.styles[name] = value;
+    parent.styles[name] = () => env.evaluate(this.value) as string;
   }
 }

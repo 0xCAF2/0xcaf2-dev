@@ -1,6 +1,5 @@
-import { Signal, useSignal } from "@preact/signals";
-import type { VNode } from "./v-node";
-import { useEffect } from "preact/hooks";
+import { Signal, useSignal, useSignalEffect } from "@preact/signals";
+import { runCode, VNode } from "ne-worker";
 
 export function ControllerMenu(props: { code: Signal<string>; result: Signal<VNode | null> }) {
   const { code, result } = props;
@@ -8,11 +7,11 @@ export function ControllerMenu(props: { code: Signal<string>; result: Signal<VNo
 
   const isRunning = useSignal(false);
   const controller = useSignal(new WorkerController(isRunning, result));
-  useEffect(() => {
+  useSignalEffect(() => {
     if (code.value && isRunning.value) {
       controller.value.run(code.value);
     }
-  }, [code.value]);
+  });
 
   return (
     <div style={{ display: "flex" }}>
@@ -57,9 +56,9 @@ export class WorkerController {
     }
     const worker = new Worker("/index.js");
     this.worker = worker;
-    worker.onmessage = (event) => {
-      console.log(event.data.result);
-      this.result.value = event.data.result;
+    worker.onmessage = () => {
+      const result = runCode(code);
+      this.result.value = result;
     };
 
     worker.onerror = (error) => {

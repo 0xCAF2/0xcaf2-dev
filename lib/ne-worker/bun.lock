@@ -5,7 +5,7 @@
     "": {
       "name": "ne-worker",
       "dependencies": {
-        "calcium-js": "^0.11.0",
+        "calcium-js": "^0.11.1",
       },
       "devDependencies": {
         "@types/node": "^26.6.11",
@@ -239,7 +239,7 @@
 
     "assertion-error": ["assertion-error@2.0.1", "", {}, "sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA=="],
 
-    "calcium-js": ["calcium-js@0.11.0", "", { "peerDependencies": { "typescript": "^6.0.3" } }, "sha512-LSNKk28czee4brTgVJCJD5EDpazU2LQaN7Sg3WRu4RWSpsWI2lg8CjLUV9SrR6ZcvK0rYu/eOI6TgzfOYCegdg=="],
+    "calcium-js": ["calcium-js@0.11.1", "", { "peerDependencies": { "typescript": "^6.0.3" } }, "sha512-/6xah+NKgCzZJjU/34n+uMRo+4nbtYUkO7ab113uHRuPedjK8xIpgY4mctnjqHmVw1TL0mehLPIyiraQP/DWPg=="],
 
     "chai": ["chai@6.3.0", "", {}, "sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg=="],
 

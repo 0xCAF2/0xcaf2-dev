@@ -6,6 +6,8 @@ import { VNode } from "./v-node.ts";
 import { Attribute } from "./custom-action/attribute.ts";
 import { Style } from "./custom-action/style.ts";
 import { VoidElement } from "./custom-action/void-element.ts";
+import { On } from "./custom-action/on.ts";
+import { DynamicText } from "./custom-action/dynamic-text.ts";
 
 export function runCode(code: string): VNode {
   const runtime = new Runtime(code);
@@ -20,6 +22,10 @@ export function runCode(code: string): VNode {
     const text = exprParser.readExpr(stmt[Index.Statement.FirstArg]);
     return new StaticText(text);
   });
+  runtime.defineAction("dt", (stmt, exprParser) => {
+    const text = exprParser.readExpr(stmt[Index.Statement.FirstArg]);
+    return new DynamicText(text);
+  });
   runtime.defineAction("at", (stmt, exprParser) => {
     const name = exprParser.readExpr(stmt[Index.Statement.FirstArg]);
     const value = exprParser.readExpr(stmt[Index.Statement.FirstArg + 1]);
@@ -33,6 +39,12 @@ export function runCode(code: string): VNode {
   runtime.defineAction("/>", (stmt) => {
     const tagName = stmt[Index.Statement.FirstArg];
     return new VoidElement(tagName);
+  });
+  runtime.defineAction("on", (stmt, exprParser) => {
+    const eventName = exprParser.readExpr(stmt[Index.Statement.FirstArg]) as string;
+    const listener = exprParser.readRef(stmt[Index.Statement.FirstArg + 1]);
+    const eventValue = exprParser.readExpr(stmt[Index.Statement.FirstArg + 2]);
+    return new On(eventName, listener, eventValue);
   });
   runtime.run(); // may include an infinite loop
   return runtime.env.customData.get("parent") as VNode;

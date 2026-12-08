@@ -24,7 +24,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "bun build src/index.ts --outdir dist",
+    "build": "vp pack && bun build src/index.ts --outdir dist",
     "dev": "vp pack --watch",
     "test": "vp test",
     "check": "vp check",
@@ -47,6 +47,6 @@
     }
   },
   "dependencies": {
-    "calcium-js": "^0.11.0"
+    "calcium-js": "^0.11.1"
   }
 }
