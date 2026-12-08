@@ -12,7 +12,7 @@ var __exportAll = (all, flags) => {
   return flags & 2 ? target : Object.preventExtensions(target);
 };
 
-// node_modules/calcium-js/dist/src-B0K-5_8U.mjs
+// node_modules/calcium-js/dist/src-bm7hBOoI.mjs
 var Address = class Address {
   indent;
   line;
@@ -555,6 +555,8 @@ var Environment = class {
     outer:
       while (true) {
         nextIndex = this.address.line + 1;
+        if (nextIndex >= this.currentModule.length)
+          return;
         inner:
           while (true) {
             const nextIndent = this.currentModule[nextIndex][0];
@@ -1009,6 +1011,7 @@ class VNode {
   content;
   attributes = {};
   styles = {};
+  eventListeners = {};
   constructor({ tagName, content }) {
     this.tagName = tagName;
     this.content = content;
@@ -1084,8 +1087,11 @@ class Attribute {
   execute(env) {
     const parent = env.customData.get("parent");
     const name = env.evaluate(this.name);
-    const value = env.evaluate(this.value);
-    parent.attributes[name] = value;
+    if (name.toLowerCase().startsWith("on")) {
+      console.error(`Event attributes are not supported: ${name}`);
+      return;
+    }
+    parent.attributes[name] = () => env.evaluate(this.value);
   }
 }
 
@@ -1100,8 +1106,7 @@ class Style {
   execute(env) {
     const parent = env.customData.get("parent");
     const name = env.evaluate(this.name);
-    const value = env.evaluate(this.value);
-    parent.styles[name] = value;
+    parent.styles[name] = () => env.evaluate(this.value);
   }
 }
 
@@ -1121,6 +1126,45 @@ class VoidElement {
   }
 }
 
+// src/custom-action/on.ts
+class On {
+  eventName;
+  listener;
+  eventValue;
+  constructor(eventName, listener, eventValue) {
+    this.eventName = eventName;
+    this.listener = listener;
+    this.eventValue = eventValue;
+  }
+  execute(env) {
+    const parent = env.customData.get("parent");
+    const eventValue = env.evaluate(this.eventValue);
+    parent.eventListeners["on" + this.eventName] = () => {
+      const previousParent = env.customData.get("parent");
+      env.customData.set("parent", parent);
+      const listener = env.evaluate(this.listener);
+      if (typeof listener !== "function") {
+        console.error(`Listener is not a function for event: ${this.eventName}`);
+        return;
+      }
+      listener(eventValue);
+      env.customData.set("parent", previousParent);
+    };
+  }
+}
+
+// src/custom-action/dynamic-text.ts
+class DynamicText {
+  value;
+  constructor(value) {
+    this.value = value;
+  }
+  execute(env) {
+    const parent = env.customData.get("parent");
+    parent.children.push(new VNode({ content: () => env.evaluate(this.value) }));
+  }
+}
+
 // src/run-code.ts
 function runCode(code) {
   const runtime = new Runtime(code);
@@ -1134,6 +1178,10 @@ function runCode(code) {
   runtime.defineAction("t", (stmt, exprParser) => {
     const text = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
     return new StaticText(text);
+  });
+  runtime.defineAction("dt", (stmt, exprParser) => {
+    const text = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
+    return new DynamicText(text);
   });
   runtime.defineAction("at", (stmt, exprParser) => {
     const name = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
@@ -1149,13 +1197,18 @@ function runCode(code) {
     const tagName = stmt[indexes_exports.Statement.FirstArg];
     return new VoidElement(tagName);
   });
+  runtime.defineAction("on", (stmt, exprParser) => {
+    const eventName = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
+    const listener = exprParser.readRef(stmt[indexes_exports.Statement.FirstArg + 1]);
+    const eventValue = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 2]);
+    return new On(eventName, listener, eventValue);
+  });
   runtime.run();
   return runtime.env.customData.get("parent");
 }
-
 // src/index.ts
 onmessage = (event) => {
   const code = event.data.code;
-  const result = runCode(code);
-  postMessage({ result });
+  runCode(code);
+  postMessage({ result: true });
 };
