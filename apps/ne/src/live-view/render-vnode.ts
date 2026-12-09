@@ -19,7 +19,9 @@ export function renderVNode(vnode: VNode): ComponentChildren {
             ]),
           ),
         },
-        ...vnode.children.map(renderVNode),
+        ["br", "hr", "img", "input", "meta", "link"].includes(vnode.tagName)
+          ? null
+          : vnode.children.map(renderVNode),
       )
     : typeof vnode.content === "function"
       ? vnode.content()
