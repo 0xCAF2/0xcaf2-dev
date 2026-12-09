@@ -4,10 +4,11 @@ import { VNode } from "ne-worker";
 import { TextEditor } from "./editor/text-editor";
 import { ControllerMenu } from "./live-view/controller-menu";
 import { eventSignal } from "./live-view/result-signal";
+import { initialCode } from "./editor/initial-code";
 
 export function Ne() {
   const result = useSignal<VNode | null>(null);
-  const code = useSignal("");
+  const code = useSignal(initialCode);
 
   useSignalEffect(() => {
     const counter = eventSignal.value;
@@ -17,20 +18,11 @@ export function Ne() {
     result.value = newRoot;
   });
 
-  if (result.value) {
-    return (
-      <div>
-        <ControllerMenu code={code} result={result} />
-        <TextEditor code={code} />
-        {renderVNode(result.value)}
-      </div>
-    );
-  }
   return (
     <div>
+      {renderVNode(result.value ?? new VNode({ tagName: "div", content: "" }))}
       <ControllerMenu code={code} result={result} />
       <TextEditor code={code} />
-      <p>Loading...</p>
     </div>
   );
 }

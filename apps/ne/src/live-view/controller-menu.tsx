@@ -1,45 +1,36 @@
 import { Signal, useSignal, useSignalEffect } from "@preact/signals";
 import { runCode, VNode } from "ne-worker";
+import { useMemo } from "preact/hooks";
 
 export function ControllerMenu(props: { code: Signal<string>; result: Signal<VNode | null> }) {
   const { code, result } = props;
-  const buttonStyle = { width: "64px", height: "64px" };
 
   const isRunning = useSignal(false);
-  const controller = useSignal(new WorkerController(isRunning, result));
+  const controller = useMemo(() => new WorkerController(isRunning, result), [isRunning, result]);
   useSignalEffect(() => {
-    if (code.value && isRunning.value) {
-      controller.value.run(code.value);
+    const _ = code.value;
+    if (isRunning.peek() && _) {
+      controller.stop();
     }
   });
 
   return (
-    <div style={{ display: "flex" }}>
+    <div>
       <button
-        style={buttonStyle}
+        style={{ width: "64px", height: "64px" }}
         disabled={isRunning.value}
         onClick={() => {
-          controller.value.run(code.value);
+          controller.run(code.value);
           isRunning.value = true;
         }}
       >
-        Run
-      </button>
-      <button
-        style={{ ...buttonStyle, marginLeft: "16px" }}
-        disabled={!isRunning.value}
-        onClick={() => {
-          controller.value.stop();
-          isRunning.value = false;
-        }}
-      >
-        Stop
+        ▶ Run
       </button>
     </div>
   );
 }
 
-export class WorkerController {
+class WorkerController {
   private worker: Worker | null = null;
   private isRunning: Signal<boolean>;
   private result: Signal<VNode | null>;
@@ -52,7 +43,6 @@ export class WorkerController {
   run(code: string) {
     if (this.worker) {
       this.worker.terminate();
-      this.result.value = null;
     }
     const worker = new Worker("/index.js");
     this.worker = worker;
