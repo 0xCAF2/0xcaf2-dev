@@ -7,6 +7,7 @@ import { Attribute } from "./custom-action/attribute.ts";
 import { Style } from "./custom-action/style.ts";
 import { On } from "./custom-action/on.ts";
 import { DynamicText } from "./custom-action/dynamic-text.ts";
+import { Value } from "./custom-action/value.ts";
 
 export function runCode(code: string): VNode {
   const runtime = new Runtime(code);
@@ -40,6 +41,11 @@ export function runCode(code: string): VNode {
     const listener = exprParser.readRef(stmt[Index.Statement.FirstArg + 1]);
     const eventValue = exprParser.readExpr(stmt[Index.Statement.FirstArg + 2]);
     return new On(eventName, listener, eventValue);
+  });
+  runtime.defineAction("value", (stmt, exprParser) => {
+    const ref = exprParser.readRef(stmt[Index.Statement.FirstArg]);
+    const id = exprParser.readExpr(stmt[Index.Statement.FirstArg + 1]) as string;
+    return new Value(ref, id);
   });
   runtime.run(); // may include an infinite loop
   return runtime.env.customData.get("parent") as VNode;

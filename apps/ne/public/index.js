@@ -1145,6 +1145,22 @@ class DynamicText {
   }
 }
 
+// src/custom-action/value.ts
+class Value {
+  ref;
+  id;
+  constructor(ref, id) {
+    this.ref = ref;
+    this.id = id;
+  }
+  execute(env) {
+    const elem = document.getElementById(this.id);
+    if (elem) {
+      this.ref.assign(elem.value, env);
+    }
+  }
+}
+
 // src/run-code.ts
 function runCode(code) {
   const runtime = new Runtime(code);
@@ -1178,6 +1194,11 @@ function runCode(code) {
     const listener = exprParser.readRef(stmt[indexes_exports.Statement.FirstArg + 1]);
     const eventValue = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 2]);
     return new On(eventName, listener, eventValue);
+  });
+  runtime.defineAction("value", (stmt, exprParser) => {
+    const ref = exprParser.readRef(stmt[indexes_exports.Statement.FirstArg]);
+    const id = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
+    return new Value(ref, id);
   });
   runtime.run();
   return runtime.env.customData.get("parent");
