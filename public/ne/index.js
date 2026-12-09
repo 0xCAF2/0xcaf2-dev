@@ -1047,17 +1047,13 @@ class RootElement {
   }
 }
 
-// src/custom-action/regular-element.ts
-class RegularElement {
+// src/custom-action/node-element.ts
+class NodeElement {
   tagName;
   constructor(tagName) {
     this.tagName = tagName;
   }
   execute(env) {
-    if (["br", "img", "input", "hr", "meta", "link"].includes(this.tagName)) {
-      console.error(`Self-closing tag <${this.tagName}> cannot be used as a regular tag.`);
-      return;
-    }
     const tagBlock = new TagBlock(this.tagName, env.address);
     tagBlock.willEnter(env);
   }
@@ -1110,22 +1106,6 @@ class Style {
   }
 }
 
-// src/custom-action/void-element.ts
-class VoidElement {
-  tagName;
-  constructor(tagName) {
-    this.tagName = tagName;
-  }
-  execute(env) {
-    if (!["br", "img", "input", "hr", "meta", "link"].includes(this.tagName)) {
-      console.error(`Tag <${this.tagName}> is not a void element.`);
-      return;
-    }
-    const parent = env.customData.get("parent");
-    parent.children.push(new VNode({ tagName: this.tagName }));
-  }
-}
-
 // src/custom-action/on.ts
 class On {
   eventName;
@@ -1165,6 +1145,22 @@ class DynamicText {
   }
 }
 
+// src/custom-action/value.ts
+class Value {
+  ref;
+  id;
+  constructor(ref, id) {
+    this.ref = ref;
+    this.id = id;
+  }
+  execute(env) {
+    const elem = document.getElementById(this.id);
+    if (elem) {
+      this.ref.assign(elem.value, env);
+    }
+  }
+}
+
 // src/run-code.ts
 function runCode(code) {
   const runtime = new Runtime(code);
@@ -1173,7 +1169,7 @@ function runCode(code) {
   });
   runtime.defineAction("<>", (stmt) => {
     const tagName = stmt[indexes_exports.Statement.FirstArg];
-    return new RegularElement(tagName);
+    return new NodeElement(tagName);
   });
   runtime.defineAction("t", (stmt, exprParser) => {
     const text = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
@@ -1193,15 +1189,16 @@ function runCode(code) {
     const value = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
     return new Style(name, value);
   });
-  runtime.defineAction("/>", (stmt) => {
-    const tagName = stmt[indexes_exports.Statement.FirstArg];
-    return new VoidElement(tagName);
-  });
   runtime.defineAction("on", (stmt, exprParser) => {
     const eventName = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
     const listener = exprParser.readRef(stmt[indexes_exports.Statement.FirstArg + 1]);
     const eventValue = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 2]);
     return new On(eventName, listener, eventValue);
+  });
+  runtime.defineAction("value", (stmt, exprParser) => {
+    const ref = exprParser.readRef(stmt[indexes_exports.Statement.FirstArg]);
+    const id = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
+    return new Value(ref, id);
   });
   runtime.run();
   return runtime.env.customData.get("parent");
