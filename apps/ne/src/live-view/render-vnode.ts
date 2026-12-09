@@ -1,5 +1,5 @@
 import { h, type ComponentChildren } from "preact";
-import type { VNode } from "ne-worker";
+import type { VNode } from "../worker/v-node";
 import { eventSignal } from "./event-signal";
 
 export function renderVNode(vnode: VNode): ComponentChildren {
