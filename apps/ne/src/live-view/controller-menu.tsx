@@ -1,6 +1,7 @@
 import { Signal, useSignal, useSignalEffect } from "@preact/signals";
-import { runCode, VNode } from "ne-worker";
 import { useMemo } from "preact/hooks";
+import { runCode } from "../worker/run-code";
+import type { VNode } from "../worker/v-node";
 
 export function ControllerMenu(props: { code: Signal<string>; result: Signal<VNode | null> }) {
   const { code, result } = props;
@@ -44,7 +45,7 @@ class WorkerController {
     if (this.worker) {
       this.worker.terminate();
     }
-    const worker = new Worker("/index.js");
+    const worker = new Worker("/ne/worker.js");
     this.worker = worker;
     worker.onmessage = () => {
       const result = runCode(code);

@@ -1,5 +1,5 @@
 import type { Action, Environment, Expression, Reference } from "calcium-js";
-import type { VNode } from "../index.ts";
+import type { VNode } from "../worker/v-node.ts";
 
 export class On implements Action {
   public readonly eventName: string;

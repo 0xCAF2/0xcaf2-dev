@@ -1,5 +1,5 @@
 import type { Action, Environment } from "calcium-js";
-import { TagBlock } from "../tag-block.ts";
+import { TagBlock } from "../live-view/tag-block.ts";
 
 export class RootElement implements Action {
   execute(env: Environment): void {

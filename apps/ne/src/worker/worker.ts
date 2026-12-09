@@ -1,6 +1,4 @@
 import { runCode } from "./run-code.ts";
-export { runCode };
-export { VNode } from "./v-node.ts";
 
 onmessage = (event) => {
   const code = event.data.code;

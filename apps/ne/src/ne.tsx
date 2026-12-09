@@ -1,9 +1,9 @@
 import { renderVNode } from "./live-view/render-vnode";
 import { useSignal, useSignalEffect } from "@preact/signals";
-import { VNode } from "ne-worker";
+import { VNode } from "./worker/v-node";
 import { TextEditor } from "./editor/text-editor";
 import { ControllerMenu } from "./live-view/controller-menu";
-import { eventSignal } from "./live-view/result-signal";
+import { eventSignal } from "./live-view/event-signal";
 import { initialCode } from "./editor/initial-code";
 
 export function Ne() {

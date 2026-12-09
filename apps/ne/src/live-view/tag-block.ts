@@ -1,5 +1,5 @@
 import { Address, Block, Kind, Result } from "calcium-js";
-import { VNode } from "./v-node.ts";
+import { VNode } from "../worker/v-node.ts";
 
 export class TagBlock extends Block {
   public readonly tagName: string;

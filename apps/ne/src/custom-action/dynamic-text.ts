@@ -1,5 +1,5 @@
 import type { Action, Environment, Expression } from "calcium-js";
-import { VNode } from "../v-node.ts";
+import { VNode } from "../worker/v-node.ts";
 
 export class DynamicText implements Action {
   public readonly value: Expression;

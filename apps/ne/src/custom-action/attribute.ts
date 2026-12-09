@@ -1,7 +1,7 @@
 import type { Action, Environment, Expression } from "calcium-js";
-import type { VNode } from "../v-node.ts";
+import type { VNode } from "../worker/v-node.ts";
 
-export class Style implements Action {
+export class Attribute implements Action {
   public readonly name: Expression;
   public readonly value: Expression;
 
@@ -13,6 +13,10 @@ export class Style implements Action {
   execute(env: Environment) {
     const parent = env.customData.get("parent")! as VNode;
     const name = env.evaluate(this.name) as string;
-    parent.styles[name] = () => env.evaluate(this.value) as string;
+    if (name.toLowerCase().startsWith("on")) {
+      console.error(`Event attributes are not supported: ${name}`);
+      return;
+    }
+    parent.attributes[name] = () => env.evaluate(this.value) as string;
   }
 }

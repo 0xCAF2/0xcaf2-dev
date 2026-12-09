@@ -1004,7 +1004,7 @@ var Runtime = class {
     return this.env.code.get(this.env.address.module)[this.env.address.line];
   }
 };
-// src/v-node.ts
+// src/worker/v-node.ts
 class VNode {
   tagName;
   children = [];
@@ -1018,7 +1018,7 @@ class VNode {
   }
 }
 
-// src/tag-block.ts
+// src/live-view/tag-block.ts
 class TagBlock extends Block {
   tagName;
   constructor(tagName, addr) {
@@ -1161,7 +1161,7 @@ class Value {
   }
 }
 
-// src/run-code.ts
+// src/worker/run-code.ts
 function runCode(code) {
   const runtime = new Runtime(code);
   runtime.defineAction("html", () => {
@@ -1203,7 +1203,8 @@ function runCode(code) {
   runtime.run();
   return runtime.env.customData.get("parent");
 }
-// src/index.ts
+
+// src/worker/worker.ts
 onmessage = (event) => {
   const code = event.data.code;
   runCode(code);

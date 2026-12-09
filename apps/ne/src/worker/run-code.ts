@@ -1,13 +1,13 @@
 import { Runtime, Index } from "calcium-js";
-import { RootElement } from "./custom-action/root-element.ts";
-import { NodeElement } from "./custom-action/node-element.ts";
-import { StaticText } from "./custom-action/static-text.ts";
+import { RootElement } from "../custom-action/root-element.ts";
+import { NodeElement } from "../custom-action/node-element.ts";
+import { StaticText } from "../custom-action/static-text.ts";
 import { VNode } from "./v-node.ts";
-import { Attribute } from "./custom-action/attribute.ts";
-import { Style } from "./custom-action/style.ts";
-import { On } from "./custom-action/on.ts";
-import { DynamicText } from "./custom-action/dynamic-text.ts";
-import { Value } from "./custom-action/value.ts";
+import { Attribute } from "../custom-action/attribute.ts";
+import { Style } from "../custom-action/style.ts";
+import { On } from "../custom-action/on.ts";
+import { DynamicText } from "../custom-action/dynamic-text.ts";
+import { Value } from "../custom-action/value.ts";
 
 export function runCode(code: string): VNode {
   const runtime = new Runtime(code);
