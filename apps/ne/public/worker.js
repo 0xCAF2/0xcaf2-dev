@@ -12,7 +12,8 @@ var __exportAll = (all, flags) => {
   return flags & 2 ? target : Object.preventExtensions(target);
 };
 
-// node_modules/calcium-js/dist/src-bm7hBOoI.mjs
+// node_modules/calcium-js/dist/src-D6pdSdrj.mjs
+var actionTable = /* @__PURE__ */ new Map;
 var Address = class Address {
   indent;
   line;
@@ -536,6 +537,7 @@ var Environment = class {
   context;
   customData = /* @__PURE__ */ new Map;
   parser;
+  reachedEnd = false;
   returnedValue;
   stack = [];
   thisObj;
@@ -547,6 +549,8 @@ var Environment = class {
   evaluate(value) {
     if (value instanceof Variable || value instanceof Property || value instanceof Subscript || value instanceof Call || value instanceof New || value instanceof BinaryOperator || value instanceof UnaryOperator)
       return value.evaluate(this);
+    else if (Array.isArray(value))
+      return value.map((v) => value === v ? v : this.evaluate(v));
     else
       return value;
   }
@@ -580,7 +584,6 @@ var Environment = class {
     return this.code.get(this.address.module);
   }
 };
-var actionTable = /* @__PURE__ */ new Map;
 var Assign = class {
   lhs;
   rhs;
@@ -679,7 +682,9 @@ actionTable.set("else if", (stmt, exprParser) => {
   return new ElseIf(exprParser.readExpr(stmt[3]));
 });
 var End = class {
-  execute(env) {}
+  execute(env) {
+    env.reachedEnd = true;
+  }
 };
 actionTable.set("end", () => {
   return new End;
@@ -753,7 +758,7 @@ var UserDefinedFunction = class {
         hasExited = true;
         return 1;
       }).willEnter(env);
-      if (isCalledByUser)
+      if (isCalledByUser && !env.reachedEnd)
         throw new FunctionCalled;
       else {
         while (!hasExited) {
@@ -925,7 +930,10 @@ var Runtime = class {
   constructor(code, options = {
     canAccessWindow: false,
     enableGlobal: false
-  }, parser = new StatementParser(actionTable, new ExpressionParser)) {
+  }, parser = new StatementParser({
+    table: actionTable,
+    exprParser: new ExpressionParser
+  })) {
     let codeObj;
     if (typeof code === "string")
       codeObj = JSON.parse(code);
@@ -1054,6 +1062,9 @@ class NodeElement {
     this.tagName = tagName;
   }
   execute(env) {
+    if (this.tagName === "script") {
+      throw new Error("Script tags are not allowed");
+    }
     const tagBlock = new TagBlock(this.tagName, env.address);
     tagBlock.willEnter(env);
   }
@@ -1127,7 +1138,7 @@ class On {
         console.error(`Listener is not a function for event: ${this.eventName}`);
         return;
       }
-      listener(eventValue);
+      listener([eventValue]);
       env.customData.set("parent", previousParent);
     };
   }

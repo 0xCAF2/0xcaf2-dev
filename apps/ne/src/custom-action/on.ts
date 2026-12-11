@@ -24,7 +24,7 @@ export class On implements Action {
         console.error(`Listener is not a function for event: ${this.eventName}`);
         return;
       }
-      listener(eventValue);
+      listener([eventValue]);
       env.customData.set("parent", previousParent);
     };
   }

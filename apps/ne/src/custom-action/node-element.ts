@@ -9,6 +9,9 @@ export class NodeElement implements Action {
   }
 
   execute(env: Environment): void {
+    if (this.tagName === "script") {
+      throw new Error("Script tags are not allowed");
+    }
     const tagBlock = new TagBlock(this.tagName, env.address);
     tagBlock.willEnter(env);
   }
