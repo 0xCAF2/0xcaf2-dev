@@ -1020,6 +1020,7 @@ class VNode {
   attributes = {};
   styles = {};
   eventListeners = {};
+  willBeCleared = false;
   constructor({ tagName, content }) {
     this.tagName = tagName;
     this.content = content;
@@ -1093,12 +1094,18 @@ class Attribute {
   }
   execute(env) {
     const parent = env.customData.get("parent");
-    const name = env.evaluate(this.name);
-    if (name.toLowerCase().startsWith("on")) {
-      console.error(`Event attributes are not supported: ${name}`);
+    if (this.name.toLowerCase().startsWith("on")) {
+      console.error(`Event attributes are not supported: ${this.name}`);
       return;
     }
-    parent.attributes[name] = () => env.evaluate(this.value);
+    const local = env.context;
+    parent.attributes[this.name] = () => {
+      const previousContext = env.context;
+      env.context = local;
+      const attr = env.evaluate(this.value);
+      env.context = previousContext;
+      return attr;
+    };
   }
 }
 
@@ -1129,16 +1136,20 @@ class On {
   }
   execute(env) {
     const parent = env.customData.get("parent");
-    const eventValue = env.evaluate(this.eventValue);
+    const local = env.context;
     parent.eventListeners["on" + this.eventName] = () => {
       const previousParent = env.customData.get("parent");
       env.customData.set("parent", parent);
+      const previousContext = env.context;
+      env.context = local;
       const listener = env.evaluate(this.listener);
       if (typeof listener !== "function") {
         console.error(`Listener is not a function for event: ${this.eventName}`);
         return;
       }
-      listener([eventValue]);
+      const eventValue = env.evaluate(this.eventValue);
+      env.context = previousContext;
+      listener(eventValue);
       env.customData.set("parent", previousParent);
     };
   }
@@ -1166,9 +1177,34 @@ class Value {
   }
   execute(env) {
     const elem = document.getElementById(this.id);
-    if (elem) {
-      this.ref.assign(elem.value, env);
+    let value;
+    if (elem instanceof HTMLInputElement) {
+      switch (elem.type) {
+        case "checkbox":
+          value = elem.checked;
+          break;
+        default:
+          value = elem.value;
+      }
     }
+    if (elem instanceof HTMLTextAreaElement) {
+      value = elem.value;
+    }
+    if (elem instanceof HTMLSelectElement) {
+      value = elem.value;
+    }
+    if (elem instanceof HTMLDivElement) {
+      value = elem.textContent;
+    }
+    this.ref.assign(value, env);
+  }
+}
+
+// src/custom-action/clear.ts
+class Clear {
+  execute(env) {
+    const parent = env.customData.get("parent");
+    parent.willBeCleared = true;
   }
 }
 
@@ -1191,7 +1227,7 @@ function runCode(code) {
     return new DynamicText(text);
   });
   runtime.defineAction("at", (stmt, exprParser) => {
-    const name = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
+    const name = stmt[indexes_exports.Statement.FirstArg];
     const value = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
     return new Attribute(name, value);
   });
@@ -1210,6 +1246,9 @@ function runCode(code) {
     const ref = exprParser.readRef(stmt[indexes_exports.Statement.FirstArg]);
     const id = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
     return new Value(ref, id);
+  });
+  runtime.defineAction("clear", () => {
+    return new Clear;
   });
   runtime.run();
   return runtime.env.customData.get("parent");

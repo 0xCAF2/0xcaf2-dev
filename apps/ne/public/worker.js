@@ -1020,6 +1020,7 @@ class VNode {
   attributes = {};
   styles = {};
   eventListeners = {};
+  willBeCleared = false;
   constructor({ tagName, content }) {
     this.tagName = tagName;
     this.content = content;
@@ -1139,13 +1140,13 @@ class On {
     parent.eventListeners["on" + this.eventName] = () => {
       const previousParent = env.customData.get("parent");
       env.customData.set("parent", parent);
+      const previousContext = env.context;
+      env.context = local;
       const listener = env.evaluate(this.listener);
       if (typeof listener !== "function") {
         console.error(`Listener is not a function for event: ${this.eventName}`);
         return;
       }
-      const previousContext = env.context;
-      env.context = local;
       const eventValue = env.evaluate(this.eventValue);
       env.context = previousContext;
       listener(eventValue);
@@ -1176,9 +1177,34 @@ class Value {
   }
   execute(env) {
     const elem = document.getElementById(this.id);
-    if (elem) {
-      this.ref.assign(elem.value, env);
+    let value;
+    if (elem instanceof HTMLInputElement) {
+      switch (elem.type) {
+        case "checkbox":
+          value = elem.checked;
+          break;
+        default:
+          value = elem.value;
+      }
     }
+    if (elem instanceof HTMLTextAreaElement) {
+      value = elem.value;
+    }
+    if (elem instanceof HTMLSelectElement) {
+      value = elem.value;
+    }
+    if (elem instanceof HTMLDivElement) {
+      value = elem.textContent;
+    }
+    this.ref.assign(value, env);
+  }
+}
+
+// src/custom-action/clear.ts
+class Clear {
+  execute(env) {
+    const parent = env.customData.get("parent");
+    parent.willBeCleared = true;
   }
 }
 
@@ -1220,6 +1246,9 @@ function runCode(code) {
     const ref = exprParser.readRef(stmt[indexes_exports.Statement.FirstArg]);
     const id = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
     return new Value(ref, id);
+  });
+  runtime.defineAction("clear", () => {
+    return new Clear;
   });
   runtime.run();
   return runtime.env.customData.get("parent");
