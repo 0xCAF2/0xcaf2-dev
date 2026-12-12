@@ -10,9 +10,27 @@ export class Value implements Action {
   }
 
   execute(env: Environment): void {
-    const elem = document.getElementById(this.id) as HTMLInputElement | HTMLTextAreaElement;
-    if (elem) {
-      this.ref.assign(elem.value, env);
+    const elem = document.getElementById(this.id);
+
+    let value: any;
+    if (elem instanceof HTMLInputElement) {
+      switch (elem.type) {
+        case "checkbox":
+          value = elem.checked;
+          break;
+        default:
+          value = elem.value;
+      }
     }
+    if (elem instanceof HTMLTextAreaElement) {
+      value = elem.value;
+    }
+    if (elem instanceof HTMLSelectElement) {
+      value = elem.value;
+    }
+    if (elem instanceof HTMLDivElement) {
+      value = elem.textContent;
+    }
+    this.ref.assign(value, env);
   }
 }

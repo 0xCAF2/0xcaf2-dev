@@ -3,6 +3,9 @@ import type { VNode } from "../worker/v-node";
 import { eventSignal } from "./event-signal";
 
 export function renderVNode(vnode: VNode): ComponentChildren {
+  if (vnode.willBeCleared) {
+    return null;
+  }
   return vnode.tagName
     ? h(
         vnode.tagName,

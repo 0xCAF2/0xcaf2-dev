@@ -19,13 +19,13 @@ export class On implements Action {
     parent.eventListeners["on" + this.eventName] = () => {
       const previousParent = env.customData.get("parent");
       env.customData.set("parent", parent);
+      const previousContext = env.context;
+      env.context = local;
       const listener = env.evaluate(this.listener) as Function;
       if (typeof listener !== "function") {
         console.error(`Listener is not a function for event: ${this.eventName}`);
         return;
       }
-      const previousContext = env.context;
-      env.context = local;
       const eventValue = env.evaluate(this.eventValue);
       env.context = previousContext;
       listener(eventValue);

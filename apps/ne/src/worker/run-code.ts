@@ -8,6 +8,7 @@ import { Style } from "../custom-action/style.ts";
 import { On } from "../custom-action/on.ts";
 import { DynamicText } from "../custom-action/dynamic-text.ts";
 import { Value } from "../custom-action/value.ts";
+import { Clear } from "../custom-action/clear.ts";
 
 export function runCode(code: string): VNode {
   const runtime = new Runtime(code);
@@ -46,6 +47,9 @@ export function runCode(code: string): VNode {
     const ref = exprParser.readRef(stmt[Index.Statement.FirstArg]);
     const id = exprParser.readExpr(stmt[Index.Statement.FirstArg + 1]) as string;
     return new Value(ref, id);
+  });
+  runtime.defineAction("clear", () => {
+    return new Clear();
   });
   runtime.run(); // may include an infinite loop
   return runtime.env.customData.get("parent") as VNode;
