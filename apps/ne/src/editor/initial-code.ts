@@ -10,6 +10,7 @@ export const initialCode = `[
   [5, [], "at", "id", "todo-input"],
   [5, [], "at", "type", "text"],
   [5, [], "at", "placeholder", "Add a todo..."],
+  [5, [], "at", "value", ["prop", ["var", "todo"], "text"]],
   [5, [], "function", "inputHandler", ["_"]],
   [6, [], "value", ["prop", ["var", "todo"], "text"], "todo-input"],
   [5, [], "on", "input", ["var", "inputHandler"], ""],
@@ -24,6 +25,7 @@ export const initialCode = `[
   [7, [], "<>", "li"],
   [8, [], ":", "color", "black"],
   [8, [], "t", ["sub", ["var", "todo"], "text"]],
+  [7, [], "=", ["sub", ["var", "todo"], "text"], ""],
   [6, [], "on", "click", ["var", "addTodo"], ""],
   [1, [], "end"]
 ]`;
