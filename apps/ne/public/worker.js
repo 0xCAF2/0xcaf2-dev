@@ -1093,12 +1093,18 @@ class Attribute {
   }
   execute(env) {
     const parent = env.customData.get("parent");
-    const name = env.evaluate(this.name);
-    if (name.toLowerCase().startsWith("on")) {
-      console.error(`Event attributes are not supported: ${name}`);
+    if (this.name.toLowerCase().startsWith("on")) {
+      console.error(`Event attributes are not supported: ${this.name}`);
       return;
     }
-    parent.attributes[name] = () => env.evaluate(this.value);
+    const local = env.context;
+    parent.attributes[this.name] = () => {
+      const previousContext = env.context;
+      env.context = local;
+      const attr = env.evaluate(this.value);
+      env.context = previousContext;
+      return attr;
+    };
   }
 }
 
@@ -1129,7 +1135,7 @@ class On {
   }
   execute(env) {
     const parent = env.customData.get("parent");
-    const eventValue = env.evaluate(this.eventValue);
+    const local = env.context;
     parent.eventListeners["on" + this.eventName] = () => {
       const previousParent = env.customData.get("parent");
       env.customData.set("parent", parent);
@@ -1138,7 +1144,11 @@ class On {
         console.error(`Listener is not a function for event: ${this.eventName}`);
         return;
       }
-      listener([eventValue]);
+      const previousContext = env.context;
+      env.context = local;
+      const eventValue = env.evaluate(this.eventValue);
+      env.context = previousContext;
+      listener(eventValue);
       env.customData.set("parent", previousParent);
     };
   }
@@ -1191,7 +1201,7 @@ function runCode(code) {
     return new DynamicText(text);
   });
   runtime.defineAction("at", (stmt, exprParser) => {
-    const name = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
+    const name = stmt[indexes_exports.Statement.FirstArg];
     const value = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
     return new Attribute(name, value);
   });
