@@ -4,9 +4,8 @@ import { VNode } from "./worker/v-node";
 import { TextEditor } from "./editor/text-editor";
 import { ControllerMenu } from "./live-view/controller-menu";
 import { eventSignal } from "./live-view/event-signal";
-import { initialCode } from "./editor/initial-code";
 
-export function Ne() {
+export function Ne({ initialCode }: { initialCode: string }) {
   const result = useSignal<VNode | null>(null);
   const code = useSignal(initialCode);
 

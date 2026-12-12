@@ -1,4 +1,37 @@
-export const initialCode = `[
+// oxfmt-ignore
+export const editorApp = JSON.stringify([
+  [1, [], "html"],
+  [2, [], ":", "display", "flex"],
+  [2, [], ":", "gap", "8px"],
+  [2, [], ":", "flex-direction", "column"],
+
+  [2, [], "=", ["var", "state"], ["object", [["showLineEditor", false]]]],
+  [2, [], "=", ["var", "code"], ["array", [ // an array of arrays
+    ["array", ["//", "Begin editing code here"]],
+  ]]],
+  [2, [], "for of", "line", ["var", "code"]],
+    [3, [], "<>", "div"],
+      [4, [], "t", ["var", "line"]],
+      [4, [], "function", "toggleLineEditor", ["show"]],
+        [5, [], "=", ["prop", ["var", "state"], "showLineEditor"], ["var", "show"]],
+        [5, [], "ifs"],
+          [6, [], "if", ["var", "show"]],
+            [7, [], "<>", "div"],
+              [8, [], "function", "hide", []],
+                [9, [], "clear"],
+              [8, [], ":", "display", "flex"],
+              [8, [], ":", "gap", "24px"],
+              [8, [], "<>", "div"],
+                [9, [], ":", "background-color", "aliceblue"],
+                [9, [], ":", "width", "48px"],
+                [9, [], ":", "height", "48px"],
+              [8, [], "on", "click", ["var", "hide"], ""],
+      [4, [], "on", "click", ["var", "toggleLineEditor"], ["!", ["prop", ["var", "state"], "showLineEditor"]]],
+
+  [1, [], "end"],
+]);
+
+export const sampleTodoApp = `[
   [1, [], "html"],
   [2, [], "=", ["var", "todo"], ["object", [["count", ["num", "1"]]]]],
   [2, [], "<>", "div"],
