@@ -2,21 +2,27 @@ import type { Action, Environment, Expression } from "calcium-js";
 import type { VNode } from "../worker/v-node.ts";
 
 export class Attribute implements Action {
-  public readonly name: Expression;
+  public readonly name: string;
   public readonly value: Expression;
 
-  constructor(name: Expression, value: Expression) {
+  constructor(name: string, value: Expression) {
     this.name = name;
     this.value = value;
   }
 
   execute(env: Environment) {
     const parent = env.customData.get("parent")! as VNode;
-    const name = env.evaluate(this.name) as string;
-    if (name.toLowerCase().startsWith("on")) {
-      console.error(`Event attributes are not supported: ${name}`);
+    if (this.name.toLowerCase().startsWith("on")) {
+      console.error(`Event attributes are not supported: ${this.name}`);
       return;
     }
-    parent.attributes[name] = () => env.evaluate(this.value) as string;
+    const local = env.context;
+    parent.attributes[this.name] = () => {
+      const previousContext = env.context;
+      env.context = local;
+      const attr = env.evaluate(this.value) as string;
+      env.context = previousContext;
+      return attr;
+    };
   }
 }

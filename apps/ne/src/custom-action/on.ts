@@ -14,7 +14,7 @@ export class On implements Action {
 
   execute(env: Environment): void {
     const parent = env.customData.get("parent")! as VNode;
-    const eventValue = env.evaluate(this.eventValue);
+    const local = env.context;
 
     parent.eventListeners["on" + this.eventName] = () => {
       const previousParent = env.customData.get("parent");
@@ -24,7 +24,11 @@ export class On implements Action {
         console.error(`Listener is not a function for event: ${this.eventName}`);
         return;
       }
-      listener([eventValue]);
+      const previousContext = env.context;
+      env.context = local;
+      const eventValue = env.evaluate(this.eventValue);
+      env.context = previousContext;
+      listener(eventValue);
       env.customData.set("parent", previousParent);
     };
   }

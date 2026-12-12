@@ -1,6 +1,6 @@
 export const initialCode = `[
   [1, [], "html"],
-  [2, [], "=", ["var", "todo"], ["object", []]],
+  [2, [], "=", ["var", "todo"], ["object", [["count", ["num", "1"]]]]],
   [2, [], "<>", "div"],
   [3, [], ":", "padding", "16px"],
   [3, [], "<>", "h1"],
@@ -21,11 +21,16 @@ export const initialCode = `[
   [6, [], ":", "margin", "auto"],
   [6, [], ":", "min-height", "80px"],
   [6, [], ":", "background-color", "aliceblue"],
-  [6, [], "function", "addTodo", ["_"]],
+  [6, [], "function", "addTodo", ["k"]],
+  [7, [], "ifs"],
+  [8, [], "if", ["!", ["prop", ["var", "todo"], "text"]]],
+  [9, [], "return"],
   [7, [], "<>", "li"],
+  [8, [], "at", "data-key", ["var", "k"]],
+  [8, [], "=", ["sub", ["var", "todo"], "count"], ["+", ["sub", ["var", "todo"], "count"], ["num", "1"]]],
   [8, [], ":", "color", "black"],
   [8, [], "t", ["sub", ["var", "todo"], "text"]],
   [7, [], "=", ["sub", ["var", "todo"], "text"], ""],
-  [6, [], "on", "click", ["var", "addTodo"], ""],
+  [6, [], "on", "click", ["var", "addTodo"], ["sub", ["var", "todo"], "count"]],
   [1, [], "end"]
 ]`;

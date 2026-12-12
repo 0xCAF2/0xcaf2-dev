@@ -27,7 +27,7 @@ export function runCode(code: string): VNode {
     return new DynamicText(text);
   });
   runtime.defineAction("at", (stmt, exprParser) => {
-    const name = exprParser.readExpr(stmt[Index.Statement.FirstArg]);
+    const name = stmt[Index.Statement.FirstArg] as string;
     const value = exprParser.readExpr(stmt[Index.Statement.FirstArg + 1]);
     return new Attribute(name, value);
   });
