@@ -1,5 +1,5 @@
 import type { Action, Environment, Expression } from "calcium-js";
-import { VNode } from "../worker/v-node.ts";
+import { VNode } from "../live-view/v-node.ts";
 
 export class StaticText implements Action {
   public readonly text: Expression;

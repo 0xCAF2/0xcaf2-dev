@@ -8,6 +8,7 @@ import { Style } from "../custom-action/style.ts";
 import { On } from "../custom-action/on.ts";
 import { DynamicText } from "../custom-action/dynamic-text.ts";
 import { Value } from "../custom-action/value.ts";
+import { Remove } from "../custom-action/remove.ts";
 import { Clear } from "../custom-action/clear.ts";
 
 export function runCode(code: string): VNode {
@@ -33,7 +34,7 @@ export function runCode(code: string): VNode {
     return new Attribute(name, value);
   });
   runtime.defineAction(":", (stmt, exprParser) => {
-    const name = exprParser.readExpr(stmt[Index.Statement.FirstArg]);
+    const name = stmt[Index.Statement.FirstArg] as string;
     const value = exprParser.readExpr(stmt[Index.Statement.FirstArg + 1]);
     return new Style(name, value);
   });
@@ -47,6 +48,9 @@ export function runCode(code: string): VNode {
     const ref = exprParser.readRef(stmt[Index.Statement.FirstArg]);
     const id = exprParser.readExpr(stmt[Index.Statement.FirstArg + 1]) as string;
     return new Value(ref, id);
+  });
+  runtime.defineAction("remove", () => {
+    return new Remove();
   });
   runtime.defineAction("clear", () => {
     return new Clear();

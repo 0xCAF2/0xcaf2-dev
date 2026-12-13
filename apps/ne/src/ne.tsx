@@ -1,6 +1,6 @@
 import { renderVNode } from "./live-view/render-vnode";
 import { useSignal, useSignalEffect } from "@preact/signals";
-import { VNode } from "./worker/v-node";
+import { VNode } from "./live-view/v-node";
 import { TextEditor } from "./editor/text-editor";
 import { ControllerMenu } from "./live-view/controller-menu";
 import { eventSignal } from "./live-view/event-signal";

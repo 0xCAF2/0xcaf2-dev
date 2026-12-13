@@ -6,7 +6,7 @@ export class VNode {
   public readonly styles: Record<string, () => string> = {};
   public readonly eventListeners: Record<string, () => void> = {};
 
-  public willBeCleared: boolean = false;
+  public willBeRemoved: boolean = false;
 
   constructor({ tagName, content }: { tagName?: string; content?: string | (() => string) }) {
     this.tagName = tagName;

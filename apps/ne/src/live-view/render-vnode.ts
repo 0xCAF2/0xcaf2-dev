@@ -1,9 +1,9 @@
 import { h, type ComponentChildren } from "preact";
-import type { VNode } from "../worker/v-node";
+import type { VNode } from "./v-node";
 import { eventSignal } from "./event-signal";
 
 export function renderVNode(vnode: VNode): ComponentChildren {
-  if (vnode.willBeCleared) {
+  if (vnode.willBeRemoved) {
     return null;
   }
   return vnode.tagName
