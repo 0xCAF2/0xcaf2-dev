@@ -12,7 +12,7 @@ export class Attribute implements Action {
 
   execute(env: Environment) {
     if (this.name === "id") {
-      console.error(`id is not supported. Use data-ne-id instead. (${this.name})`);
+      console.error(`id="" is not supported. Use data-ne-id="" instead. (${this.name})`);
       return;
     }
     if (this.name.toLowerCase().startsWith("on")) {

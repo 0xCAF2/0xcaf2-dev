@@ -4,16 +4,24 @@ import type { VNode } from "../live-view/v-node.ts";
 export class On implements Action {
   public readonly eventName: string;
   public readonly listener: Reference;
-  public readonly eventValue: Expression;
+  public readonly staticEventValue: Expression;
+  public readonly dynamicEventValue: Expression;
 
-  constructor(eventName: string, listener: Reference, eventValue: Expression) {
+  constructor(
+    eventName: string,
+    listener: Reference,
+    staticEventValue: Expression,
+    dynamicEventValue: Expression,
+  ) {
     this.eventName = eventName;
     this.listener = listener;
-    this.eventValue = eventValue;
+    this.staticEventValue = staticEventValue;
+    this.dynamicEventValue = dynamicEventValue;
   }
 
   execute(env: Environment): void {
     const parent = env.customData.get("parent")! as VNode;
+    const staticEventValue = env.evaluate(this.staticEventValue);
     const local = env.context;
 
     parent.eventListeners["on" + this.eventName] = () => {
@@ -26,9 +34,9 @@ export class On implements Action {
         console.error(`Listener is not a function for event: ${this.eventName}`);
         return;
       }
-      const eventValue = env.evaluate(this.eventValue);
+      const dynamicEventValue = env.evaluate(this.dynamicEventValue);
       env.context = previousContext;
-      listener(eventValue);
+      listener(staticEventValue, dynamicEventValue);
       env.customData.set("parent", previousParent);
     };
   }

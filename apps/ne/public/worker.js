@@ -1093,11 +1093,15 @@ class Attribute {
     this.value = value;
   }
   execute(env) {
-    const parent = env.customData.get("parent");
+    if (this.name === "id") {
+      console.error(`id="" is not supported. Use data-ne-id="" instead. (${this.name})`);
+      return;
+    }
     if (this.name.toLowerCase().startsWith("on")) {
       console.error(`Event attributes are not supported: ${this.name}`);
       return;
     }
+    const parent = env.customData.get("parent");
     const local = env.context;
     parent.attributes[this.name] = () => {
       const previousContext = env.context;
@@ -1134,14 +1138,17 @@ class Style {
 class On {
   eventName;
   listener;
-  eventValue;
-  constructor(eventName, listener, eventValue) {
+  staticEventValue;
+  dynamicEventValue;
+  constructor(eventName, listener, staticEventValue, dynamicEventValue) {
     this.eventName = eventName;
     this.listener = listener;
-    this.eventValue = eventValue;
+    this.staticEventValue = staticEventValue;
+    this.dynamicEventValue = dynamicEventValue;
   }
   execute(env) {
     const parent = env.customData.get("parent");
+    const staticEventValue = env.evaluate(this.staticEventValue);
     const local = env.context;
     parent.eventListeners["on" + this.eventName] = () => {
       const previousParent = env.customData.get("parent");
@@ -1153,9 +1160,9 @@ class On {
         console.error(`Listener is not a function for event: ${this.eventName}`);
         return;
       }
-      const eventValue = env.evaluate(this.eventValue);
+      const dynamicEventValue = env.evaluate(this.dynamicEventValue);
       env.context = previousContext;
-      listener(eventValue);
+      listener(staticEventValue, dynamicEventValue);
       env.customData.set("parent", previousParent);
     };
   }
@@ -1191,7 +1198,7 @@ class Value {
     this.id = id;
   }
   execute(env) {
-    const elem = document.getElementById(this.id);
+    const elem = document.querySelector(`[data-ne-id="${this.id}"]`);
     let value;
     if (elem instanceof HTMLInputElement) {
       switch (elem.type) {
@@ -1241,11 +1248,11 @@ function runCode(code) {
     const tagName = stmt[indexes_exports.Statement.FirstArg];
     return new NodeElement(tagName);
   });
-  runtime.defineAction("t", (stmt, exprParser) => {
+  runtime.defineAction("txt", (stmt, exprParser) => {
     const text = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
     return new StaticText(text);
   });
-  runtime.defineAction("dt", (stmt, exprParser) => {
+  runtime.defineAction("dtxt", (stmt, exprParser) => {
     const text = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
     return new DynamicText(text);
   });
@@ -1262,8 +1269,9 @@ function runCode(code) {
   runtime.defineAction("on", (stmt, exprParser) => {
     const eventName = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
     const listener = exprParser.readRef(stmt[indexes_exports.Statement.FirstArg + 1]);
-    const eventValue = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 2]);
-    return new On(eventName, listener, eventValue);
+    const staticEventValue = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 2]);
+    const dynamicEventValue = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 3]);
+    return new On(eventName, listener, staticEventValue, dynamicEventValue);
   });
   runtime.defineAction("value", (stmt, exprParser) => {
     const ref = exprParser.readRef(stmt[indexes_exports.Statement.FirstArg]);
@@ -1276,6 +1284,7 @@ function runCode(code) {
   runtime.defineAction("clear", () => {
     return new Clear;
   });
+  runtime.env.context.register("code", JSON.parse(code));
   runtime.run();
   return runtime.env.customData.get("parent");
 }

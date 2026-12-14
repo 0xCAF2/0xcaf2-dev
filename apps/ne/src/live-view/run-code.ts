@@ -41,8 +41,9 @@ export function runCode(code: string): VNode {
   runtime.defineAction("on", (stmt, exprParser) => {
     const eventName = exprParser.readExpr(stmt[Index.Statement.FirstArg]) as string;
     const listener = exprParser.readRef(stmt[Index.Statement.FirstArg + 1]);
-    const eventValue = exprParser.readExpr(stmt[Index.Statement.FirstArg + 2]);
-    return new On(eventName, listener, eventValue);
+    const staticEventValue = exprParser.readExpr(stmt[Index.Statement.FirstArg + 2]);
+    const dynamicEventValue = exprParser.readExpr(stmt[Index.Statement.FirstArg + 3]);
+    return new On(eventName, listener, staticEventValue, dynamicEventValue);
   });
   runtime.defineAction("value", (stmt, exprParser) => {
     const ref = exprParser.readRef(stmt[Index.Statement.FirstArg]);
@@ -55,6 +56,7 @@ export function runCode(code: string): VNode {
   runtime.defineAction("clear", () => {
     return new Clear();
   });
+  runtime.env.context.register("code", JSON.parse(code));
   runtime.run(); // may include an infinite loop
   return runtime.env.customData.get("parent") as VNode;
 }
