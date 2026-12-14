@@ -1,8 +1,8 @@
 import { Signal, useSignal, useSignalEffect } from "@preact/signals";
 import { useMemo } from "preact/hooks";
-import { runCode } from "./run-code";
-import type { VNode } from "./v-node";
-import { sampleTodoApp } from "../editor/initial-code";
+import { runCode } from "../live-view/run-code";
+import type { VNode } from "../live-view/v-node";
+import { sampleTodoApp } from "./initial-code";
 
 export function ControllerMenu(props: { code: Signal<string>; result: Signal<VNode | null> }) {
   const { code, result } = props;

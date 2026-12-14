@@ -2,7 +2,7 @@ import { renderVNode } from "./live-view/render-vnode";
 import { useSignal, useSignalEffect } from "@preact/signals";
 import { VNode } from "./live-view/v-node";
 import { TextEditor } from "./editor/text-editor";
-import { ControllerMenu } from "./live-view/controller-menu";
+import { ControllerMenu } from "./editor/controller-menu";
 import { eventSignal } from "./live-view/event-signal";
 
 export function Ne({ initialCode }: { initialCode: string }) {
