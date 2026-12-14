@@ -1012,7 +1012,7 @@ var Runtime = class {
     return this.env.code.get(this.env.address.module)[this.env.address.line];
   }
 };
-// src/worker/v-node.ts
+// src/live-view/v-node.ts
 class VNode {
   tagName;
   children = [];
@@ -1020,7 +1020,7 @@ class VNode {
   attributes = {};
   styles = {};
   eventListeners = {};
-  willBeCleared = false;
+  willBeRemoved = false;
   constructor({ tagName, content }) {
     this.tagName = tagName;
     this.content = content;
@@ -1093,11 +1093,15 @@ class Attribute {
     this.value = value;
   }
   execute(env) {
-    const parent = env.customData.get("parent");
+    if (this.name === "id") {
+      console.error(`id="" is not supported. Use data-ne-id="" instead. (${this.name})`);
+      return;
+    }
     if (this.name.toLowerCase().startsWith("on")) {
       console.error(`Event attributes are not supported: ${this.name}`);
       return;
     }
+    const parent = env.customData.get("parent");
     const local = env.context;
     parent.attributes[this.name] = () => {
       const previousContext = env.context;
@@ -1119,8 +1123,14 @@ class Style {
   }
   execute(env) {
     const parent = env.customData.get("parent");
-    const name = env.evaluate(this.name);
-    parent.styles[name] = () => env.evaluate(this.value);
+    const local = env.context;
+    parent.styles[this.name] = () => {
+      const previousContext = env.context;
+      env.context = local;
+      const value = env.evaluate(this.value);
+      env.context = previousContext;
+      return value;
+    };
   }
 }
 
@@ -1128,14 +1138,17 @@ class Style {
 class On {
   eventName;
   listener;
-  eventValue;
-  constructor(eventName, listener, eventValue) {
+  staticEventValue;
+  dynamicEventValue;
+  constructor(eventName, listener, staticEventValue, dynamicEventValue) {
     this.eventName = eventName;
     this.listener = listener;
-    this.eventValue = eventValue;
+    this.staticEventValue = staticEventValue;
+    this.dynamicEventValue = dynamicEventValue;
   }
   execute(env) {
     const parent = env.customData.get("parent");
+    const staticEventValue = env.evaluate(this.staticEventValue);
     const local = env.context;
     parent.eventListeners["on" + this.eventName] = () => {
       const previousParent = env.customData.get("parent");
@@ -1147,9 +1160,9 @@ class On {
         console.error(`Listener is not a function for event: ${this.eventName}`);
         return;
       }
-      const eventValue = env.evaluate(this.eventValue);
+      const dynamicEventValue = env.evaluate(this.dynamicEventValue);
       env.context = previousContext;
-      listener(eventValue);
+      listener(staticEventValue, dynamicEventValue);
       env.customData.set("parent", previousParent);
     };
   }
@@ -1163,7 +1176,16 @@ class DynamicText {
   }
   execute(env) {
     const parent = env.customData.get("parent");
-    parent.children.push(new VNode({ content: () => env.evaluate(this.value) }));
+    const local = env.context;
+    parent.children.push(new VNode({
+      content: () => {
+        const previousContext = env.context;
+        env.context = local;
+        const text = env.evaluate(this.value);
+        env.context = previousContext;
+        return text;
+      }
+    }));
   }
 }
 
@@ -1176,7 +1198,7 @@ class Value {
     this.id = id;
   }
   execute(env) {
-    const elem = document.getElementById(this.id);
+    const elem = document.querySelector(`[data-ne-id="${this.id}"]`);
     let value;
     if (elem instanceof HTMLInputElement) {
       switch (elem.type) {
@@ -1200,15 +1222,23 @@ class Value {
   }
 }
 
+// src/custom-action/remove.ts
+class Remove {
+  execute(env) {
+    const parent = env.customData.get("parent");
+    parent.willBeRemoved = true;
+  }
+}
+
 // src/custom-action/clear.ts
 class Clear {
   execute(env) {
     const parent = env.customData.get("parent");
-    parent.willBeCleared = true;
+    parent.children.splice(0, parent.children.length);
   }
 }
 
-// src/worker/run-code.ts
+// src/live-view/run-code.ts
 function runCode(code) {
   const runtime = new Runtime(code);
   runtime.defineAction("html", () => {
@@ -1218,11 +1248,11 @@ function runCode(code) {
     const tagName = stmt[indexes_exports.Statement.FirstArg];
     return new NodeElement(tagName);
   });
-  runtime.defineAction("t", (stmt, exprParser) => {
+  runtime.defineAction("txt", (stmt, exprParser) => {
     const text = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
     return new StaticText(text);
   });
-  runtime.defineAction("dt", (stmt, exprParser) => {
+  runtime.defineAction("dtxt", (stmt, exprParser) => {
     const text = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
     return new DynamicText(text);
   });
@@ -1232,24 +1262,29 @@ function runCode(code) {
     return new Attribute(name, value);
   });
   runtime.defineAction(":", (stmt, exprParser) => {
-    const name = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
+    const name = stmt[indexes_exports.Statement.FirstArg];
     const value = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
     return new Style(name, value);
   });
   runtime.defineAction("on", (stmt, exprParser) => {
     const eventName = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
     const listener = exprParser.readRef(stmt[indexes_exports.Statement.FirstArg + 1]);
-    const eventValue = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 2]);
-    return new On(eventName, listener, eventValue);
+    const staticEventValue = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 2]);
+    const dynamicEventValue = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 3]);
+    return new On(eventName, listener, staticEventValue, dynamicEventValue);
   });
   runtime.defineAction("value", (stmt, exprParser) => {
     const ref = exprParser.readRef(stmt[indexes_exports.Statement.FirstArg]);
     const id = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
     return new Value(ref, id);
   });
+  runtime.defineAction("remove", () => {
+    return new Remove;
+  });
   runtime.defineAction("clear", () => {
     return new Clear;
   });
+  runtime.env.context.register("code", JSON.parse(code));
   runtime.run();
   return runtime.env.customData.get("parent");
 }
