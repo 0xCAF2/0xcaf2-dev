@@ -20,11 +20,11 @@ export function runCode(code: string): VNode {
     const tagName = stmt[Index.Statement.FirstArg];
     return new NodeElement(tagName);
   });
-  runtime.defineAction("t", (stmt, exprParser) => {
+  runtime.defineAction("txt", (stmt, exprParser) => {
     const text = exprParser.readExpr(stmt[Index.Statement.FirstArg]);
     return new StaticText(text);
   });
-  runtime.defineAction("dt", (stmt, exprParser) => {
+  runtime.defineAction("dtxt", (stmt, exprParser) => {
     const text = exprParser.readExpr(stmt[Index.Statement.FirstArg]);
     return new DynamicText(text);
   });
