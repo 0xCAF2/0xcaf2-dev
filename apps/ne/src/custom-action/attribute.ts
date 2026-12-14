@@ -11,11 +11,15 @@ export class Attribute implements Action {
   }
 
   execute(env: Environment) {
-    const parent = env.customData.get("parent")! as VNode;
+    if (this.name === "id") {
+      console.error(`id is not supported. Use data-ne-id instead. (${this.name})`);
+      return;
+    }
     if (this.name.toLowerCase().startsWith("on")) {
       console.error(`Event attributes are not supported: ${this.name}`);
       return;
     }
+    const parent = env.customData.get("parent")! as VNode;
     const local = env.context;
     parent.attributes[this.name] = () => {
       const previousContext = env.context;

@@ -10,7 +10,7 @@ export class Value implements Action {
   }
 
   execute(env: Environment): void {
-    const elem = document.getElementById(this.id);
+    const elem = document.querySelector(`[data-ne-id="${this.id}"]`);
 
     let value: any;
     if (elem instanceof HTMLInputElement) {

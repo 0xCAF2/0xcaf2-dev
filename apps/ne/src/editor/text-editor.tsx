@@ -1,5 +1,4 @@
 import type { Signal } from "@preact/signals";
-import { editorApp } from "./initial-code";
 
 export function TextEditor(props: { code: Signal<string> }) {
   const { code } = props;
@@ -21,7 +20,7 @@ export function TextEditor(props: { code: Signal<string> }) {
         code.value = e.currentTarget.textContent || "";
       }}
     >
-      <div>{editorApp}</div>
+      {code.value}
     </div>
   );
 }

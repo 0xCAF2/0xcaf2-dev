@@ -2,6 +2,7 @@ import { Signal, useSignal, useSignalEffect } from "@preact/signals";
 import { useMemo } from "preact/hooks";
 import { runCode } from "./run-code";
 import type { VNode } from "./v-node";
+import { sampleTodoApp } from "../editor/initial-code";
 
 export function ControllerMenu(props: { code: Signal<string>; result: Signal<VNode | null> }) {
   const { code, result } = props;
@@ -16,7 +17,7 @@ export function ControllerMenu(props: { code: Signal<string>; result: Signal<VNo
   });
 
   return (
-    <div>
+    <div style={{ display: "flex", gap: "36px", alignItems: "center" }}>
       <button
         style={{ width: "64px", height: "64px" }}
         disabled={isRunning.value}
@@ -26,6 +27,13 @@ export function ControllerMenu(props: { code: Signal<string>; result: Signal<VNo
         }}
       >
         ▶ Run
+      </button>
+      <button
+        onClick={() => {
+          code.value = sampleTodoApp;
+        }}
+      >
+        Sample Todo App
       </button>
     </div>
   );
