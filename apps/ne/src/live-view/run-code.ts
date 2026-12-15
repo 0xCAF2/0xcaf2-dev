@@ -4,7 +4,7 @@ import { NodeElement } from "../custom-action/node-element.ts";
 import { StaticText } from "../custom-action/static-text.ts";
 import { VNode } from "./v-node.ts";
 import { Attribute } from "../custom-action/attribute.ts";
-import { Style } from "../custom-action/style.ts";
+import { CssDeclaration } from "../custom-action/css-declaration.ts";
 import { On } from "../custom-action/on.ts";
 import { DynamicText } from "../custom-action/dynamic-text.ts";
 import { Value } from "../custom-action/value.ts";
@@ -36,7 +36,7 @@ export function runCode(code: string): VNode {
   runtime.defineAction(":", (stmt, exprParser) => {
     const name = stmt[Index.Statement.FirstArg] as string;
     const value = exprParser.readExpr(stmt[Index.Statement.FirstArg + 1]);
-    return new Style(name, value);
+    return new CssDeclaration(name, value);
   });
   runtime.defineAction("on", (stmt, exprParser) => {
     const eventName = exprParser.readExpr(stmt[Index.Statement.FirstArg]) as string;
