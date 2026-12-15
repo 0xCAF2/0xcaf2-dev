@@ -1198,8 +1198,9 @@ class Value {
     this.id = id;
   }
   execute(env) {
-    const elem = document.querySelector(`[data-ne-id="${this.id}"]`);
-    let value;
+    const root = document.getElementById("ne-viewer")?.shadowRoot;
+    const elem = root?.querySelector(`[data-ne-id="${this.id}"]`);
+    let value = null;
     if (elem instanceof HTMLInputElement) {
       switch (elem.type) {
         case "checkbox":
