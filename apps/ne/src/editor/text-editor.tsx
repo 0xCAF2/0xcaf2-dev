@@ -4,12 +4,12 @@ export function TextEditor(props: { code: Signal<string> }) {
   const { code } = props;
 
   return (
-    <div
-      contentEditable
+    <textarea
+      id="ne-text-editor"
       style={{
         width: "calc(100% - 16px)",
+        minHeight: "400px",
         margin: "8px",
-        whiteSpace: "pre-wrap",
         fontFamily: "Consolas, 'Courier New', monospace",
         backgroundColor: "#111",
         color: "#fff",
@@ -17,10 +17,9 @@ export function TextEditor(props: { code: Signal<string> }) {
         borderRadius: "4px",
       }}
       onInput={(e) => {
-        code.value = e.currentTarget.textContent || "";
+        code.value = e.currentTarget.value || "";
       }}
-    >
-      {code.value}
-    </div>
+      value={code.value}
+    ></textarea>
   );
 }
