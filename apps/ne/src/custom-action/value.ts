@@ -10,9 +10,10 @@ export class Value implements Action {
   }
 
   execute(env: Environment): void {
-    const elem = document.querySelector(`[data-ne-id="${this.id}"]`);
+    const root = document.getElementById("ne-viewer")?.shadowRoot;
+    const elem = root?.querySelector(`[data-ne-id="${this.id}"]`);
 
-    let value: any;
+    let value: any = null;
     if (elem instanceof HTMLInputElement) {
       switch (elem.type) {
         case "checkbox":
