@@ -11,7 +11,7 @@ export class Value implements Action {
 
   execute(env: Environment): void {
     const root = document.getElementById("ne-viewer")?.shadowRoot;
-    const elem = root?.querySelector(`[data-ne-id="${this.id}"]`);
+    const elem = root?.getElementById(this.id);
 
     let value: any = null;
     if (elem instanceof HTMLInputElement) {

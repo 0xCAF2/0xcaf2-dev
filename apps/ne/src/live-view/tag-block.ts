@@ -1,5 +1,5 @@
 import { Address, Block, Kind, Result } from "calcium-js";
-import { VNode } from "./v-node.ts";
+import { parentVNodeKey, VNode } from "./v-node.ts";
 
 export class TagBlock extends Block {
   public readonly tagName: string;
@@ -11,14 +11,14 @@ export class TagBlock extends Block {
       Kind.Custom,
       addr,
       (env) => {
-        parentTag = env.customData.get("parent");
-        env.customData.set("parent", new VNode({ tagName: this.tagName }));
+        parentTag = env.customData.get(parentVNodeKey);
+        env.customData.set(parentVNodeKey, new VNode({ tagName: this.tagName }));
         return true;
       },
       (env) => {
-        if (parentTag && env.customData.get("parent") !== parentTag) {
-          parentTag.children.push(env.customData.get("parent"));
-          env.customData.set("parent", parentTag);
+        if (parentTag && env.customData.get(parentVNodeKey) !== parentTag) {
+          parentTag.children.push(env.customData.get(parentVNodeKey));
+          env.customData.set(parentVNodeKey, parentTag);
         }
         env.address.shift(-1);
         return Result.Shifted;

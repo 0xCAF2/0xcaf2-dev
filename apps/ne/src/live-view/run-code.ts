@@ -2,7 +2,7 @@ import { Runtime, Index } from "calcium-js";
 import { RootElement } from "../custom-action/root-element.ts";
 import { NodeElement } from "../custom-action/node-element.ts";
 import { StaticText } from "../custom-action/static-text.ts";
-import { VNode } from "./v-node.ts";
+import { parentVNodeKey, VNode } from "./v-node.ts";
 import { Attribute } from "../custom-action/attribute.ts";
 import { CssDeclaration } from "../custom-action/css-declaration.ts";
 import { On } from "../custom-action/on.ts";
@@ -10,6 +10,7 @@ import { DynamicText } from "../custom-action/dynamic-text.ts";
 import { Value } from "../custom-action/value.ts";
 import { Remove } from "../custom-action/remove.ts";
 import { Clear } from "../custom-action/clear.ts";
+import { CssSelector } from "../custom-action/css-selector.ts";
 
 export function runCode(code: string): VNode {
   const runtime = new Runtime(code);
@@ -32,6 +33,10 @@ export function runCode(code: string): VNode {
     const name = stmt[Index.Statement.FirstArg] as string;
     const value = exprParser.readExpr(stmt[Index.Statement.FirstArg + 1]);
     return new Attribute(name, value);
+  });
+  runtime.defineAction("{}", (stmt) => {
+    const selector = stmt[Index.Statement.FirstArg] as string;
+    return new CssSelector(selector);
   });
   runtime.defineAction(":", (stmt, exprParser) => {
     const name = stmt[Index.Statement.FirstArg] as string;
@@ -58,5 +63,5 @@ export function runCode(code: string): VNode {
   });
   runtime.env.context.register("code", JSON.parse(code));
   runtime.run(); // may include an infinite loop
-  return runtime.env.customData.get("parent") as VNode;
+  return runtime.env.customData.get(parentVNodeKey) as VNode;
 }

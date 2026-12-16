@@ -1,5 +1,6 @@
 import type { Action, Environment, Expression, Reference } from "calcium-js";
 import type { VNode } from "../live-view/v-node.ts";
+import { parentVNodeKey } from "../live-view/v-node.ts";
 
 export class On implements Action {
   public readonly eventName: string;
@@ -20,13 +21,13 @@ export class On implements Action {
   }
 
   execute(env: Environment): void {
-    const parent = env.customData.get("parent")! as VNode;
+    const parent = env.customData.get(parentVNodeKey)! as VNode;
     const staticEventValue = env.evaluate(this.staticEventValue);
     const local = env.context;
 
     parent.eventListeners["on" + this.eventName] = () => {
-      const previousParent = env.customData.get("parent");
-      env.customData.set("parent", parent);
+      const previousParent = env.customData.get(parentVNodeKey);
+      env.customData.set(parentVNodeKey, parent);
       const previousContext = env.context;
       env.context = local;
       const listener = env.evaluate(this.listener) as Function;
@@ -37,7 +38,7 @@ export class On implements Action {
       const dynamicEventValue = env.evaluate(this.dynamicEventValue);
       env.context = previousContext;
       listener(staticEventValue, dynamicEventValue);
-      env.customData.set("parent", previousParent);
+      env.customData.set(parentVNodeKey, previousParent);
     };
   }
 }

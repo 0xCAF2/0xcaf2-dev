@@ -28,7 +28,7 @@ export function Ne({ initialCode }: { initialCode: string }) {
     const viewer = document.getElementById("ne-viewer")!;
     const shadowRoot = viewer.shadowRoot;
     if (!shadowRoot) return;
-    render(renderVNode(vnode), shadowRoot);
+    render(renderVNode(vnode, shadowRoot), shadowRoot);
   });
 
   return (

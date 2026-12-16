@@ -1,5 +1,5 @@
 import type { Action, Environment, Expression } from "calcium-js";
-import { VNode } from "../live-view/v-node.ts";
+import { VNode, parentVNodeKey } from "../live-view/v-node.ts";
 
 export class DynamicText implements Action {
   public readonly value: Expression;
@@ -9,7 +9,7 @@ export class DynamicText implements Action {
   }
 
   execute(env: Environment) {
-    const parent = env.customData.get("parent")! as VNode;
+    const parent = env.customData.get(parentVNodeKey)! as VNode;
     const local = env.context;
 
     parent.children.push(

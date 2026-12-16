@@ -1,6 +1,10 @@
 // oxfmt-ignore
 export const editorApp = JSON.stringify([
   [1, [], "html"],
+  [2, [], "<>", "style"],
+    [3, [], "{}", "p"],
+      [4, [], ":", "color", "pink"],
+      [4, [], ":", "font-family", "Consolas, 'Courier New', monospace"],
   [2, [], ":", "display", "flex"],
   [2, [], ":", "gap", "8px"],
   [2, [], ":", "flex-direction", "column"],
@@ -8,7 +12,8 @@ export const editorApp = JSON.stringify([
   [2, [], "for of", "line", ["var", "code"]],
     [3, [], "<>", "div"],
       [4, [], "=", ["var", "keyword"], ["sub", ["var", "line"], ["num", "2"]]],
-      [4, [], "txt", ["var", "keyword"]],
+      [4, [], "<>", "p"],
+        [5, [], "txt", ["var", "keyword"]],
       [4, [], "<>", "div"],
         [5, [], "function", "toggleLineEditor", ["keyword", "_"]],
           [6, [], "=", ["prop", ["var", "state"], "showLineEditor"], ["!", ["prop", ["var", "state"], "showLineEditor"]]],
@@ -29,7 +34,8 @@ export const editorApp = JSON.stringify([
                   [10, [], ":", "height", ["var", "size"]],
             [7, [], "else"],
               [8, [], "clear"],
-              [8, [], "txt", ["var", "keyword"]],
+              [8, [], "<>", "p"],
+                [9, [], "txt", ["var", "keyword"]],
 
       [4, [], "on", "click", ["var", "toggleLineEditor"], ["var", "keyword"], ""],
 
@@ -46,7 +52,7 @@ export const sampleTodoApp = `[
   [3, [], "<>", "div"],
   [4, [], ":", "display", "flex"],
   [4, [], "<>", "input"],
-  [5, [], "at", "data-ne-id", "todo-input"],
+  [5, [], "at", "id", "todo-input"],
   [5, [], "at", "type", "text"],
   [5, [], "at", "placeholder", "Add a todo..."],
   [5, [], "at", "value", ["prop", ["var", "todo"], "text"]],
@@ -55,7 +61,7 @@ export const sampleTodoApp = `[
   [5, [], "on", "input", ["var", "inputHandler"], "", ""],
   [4, [], "<>", "label"],
   [5, [], "<>", "input"],
-  [6, [], "at", "data-ne-id", "todo-to-remove"],
+  [6, [], "at", "id", "todo-to-remove"],
   [6, [], "at", "type", "checkbox"],
   [6, [], "at", "value", ["prop", ["var", "todo"], "toRemove"]],
   [6, [], "at", "role", "switch"],

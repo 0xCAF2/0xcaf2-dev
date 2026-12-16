@@ -2,8 +2,16 @@ import { h, type ComponentChildren } from "preact";
 import type { VNode } from "./v-node";
 import { eventSignal } from "./event-signal";
 
-export function renderVNode(vnode: VNode): ComponentChildren {
+export function renderVNode(vnode: VNode, shadowRoot?: ShadowRoot): ComponentChildren {
   if (vnode.willBeRemoved) {
+    return null;
+  }
+  if (vnode.tagName === "style") {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(vnode.styles.rules);
+    if (shadowRoot) {
+      shadowRoot.adoptedStyleSheets = [...shadowRoot.adoptedStyleSheets, sheet];
+    }
     return null;
   }
   return vnode.tagName
@@ -11,7 +19,7 @@ export function renderVNode(vnode: VNode): ComponentChildren {
         vnode.tagName,
         {
           ...Object.fromEntries(Object.entries(vnode.attributes).map(([k, v]) => [k, v()])),
-          style: Object.fromEntries(Object.entries(vnode.styles).map(([k, v]) => [k, v()])),
+          style: vnode.styles.inlines,
           ...Object.fromEntries(
             Object.entries(vnode.eventListeners).map(([k, v]) => [
               k,
@@ -22,9 +30,9 @@ export function renderVNode(vnode: VNode): ComponentChildren {
             ]),
           ),
         },
-        ["br", "hr", "img", "input", "meta", "link"].includes(vnode.tagName)
+        ["br", "hr", "img", "input", "meta", "link", "style"].includes(vnode.tagName)
           ? null
-          : vnode.children.map(renderVNode),
+          : vnode.children.map((n) => renderVNode(n, shadowRoot)),
       )
     : typeof vnode.content === "function"
       ? vnode.content()

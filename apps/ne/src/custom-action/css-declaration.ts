@@ -1,5 +1,6 @@
 import type { Action, Environment, Expression } from "calcium-js";
 import type { VNode } from "../live-view/v-node.ts";
+import { parentVNodeKey } from "../live-view/v-node.ts";
 
 export class CssDeclaration implements Action {
   public readonly property: string;
@@ -11,15 +12,20 @@ export class CssDeclaration implements Action {
   }
 
   execute(env: Environment) {
-    const parent = env.customData.get("parent")! as VNode;
+    const parentVNode = env.customData.get(parentVNodeKey)! as VNode;
     const local = env.context;
-
-    parent.styles[this.property] = () => {
+    const value = () => {
       const previousContext = env.context;
       env.context = local;
-      const value = env.evaluate(this.value) as string;
+      const v = env.evaluate(this.value) as string;
       env.context = previousContext;
-      return value;
+      return v;
     };
+
+    if (parentVNode.tagName === "style") {
+      parentVNode.styles.addDeclaration(this.property, value);
+    } else {
+      parentVNode.styles.addInline(this.property, value);
+    }
   }
 }
