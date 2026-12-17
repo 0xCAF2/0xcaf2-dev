@@ -23,7 +23,7 @@ export class CssDeclaration implements Action {
     };
 
     if (parentVNode.tagName === "style") {
-      parentVNode.styles.addDeclaration(this.property, value);
+      parentVNode.styles.addDeclaration(this.property, value());
     } else {
       parentVNode.styles.addInline(this.property, value);
     }

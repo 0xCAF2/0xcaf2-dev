@@ -10,7 +10,7 @@ export function renderVNode(vnode: VNode, shadowRoot?: ShadowRoot): ComponentChi
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(vnode.styles.rules);
     if (shadowRoot) {
-      shadowRoot.adoptedStyleSheets = [...shadowRoot.adoptedStyleSheets, sheet];
+      shadowRoot.adoptedStyleSheets = [sheet];
     }
     return null;
   }
@@ -19,7 +19,7 @@ export function renderVNode(vnode: VNode, shadowRoot?: ShadowRoot): ComponentChi
         vnode.tagName,
         {
           ...Object.fromEntries(Object.entries(vnode.attributes).map(([k, v]) => [k, v()])),
-          style: vnode.styles.inlines,
+          ...vnode.styles.inlines,
           ...Object.fromEntries(
             Object.entries(vnode.eventListeners).map(([k, v]) => [
               k,

@@ -14,16 +14,18 @@ export class CssStyleContainer {
     this.declarations.push(new CssDeclarationContainer(property, value));
   }
 
-  get inlines(): string {
-    return this.declarations.map((d) => d.declaration).join("; ");
+  get inlines(): { style: string } | {} {
+    return this.declarations.length === 0
+      ? {}
+      : { style: this.declarations.map((d) => d.declaration).join("; ") };
   }
 
-  addDeclaration(property: string, value: () => string) {
-    this.addInline(property, value);
+  addDeclaration(property: string, value: string) {
+    this.addInline(property, () => value);
   }
 
   get declarationLines(): string {
-    return this.declarations.map((d) => d.declaration).join(";\n");
+    return this.declarations.map((d) => `${d.declaration};`).join("\n");
   }
 
   addRule(selector: string) {

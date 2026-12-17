@@ -16,6 +16,10 @@ export class Attribute implements Action {
       console.error(`Event attributes are not supported: ${this.name}`);
       return;
     }
+    if (["style"].includes(this.name)) {
+      console.error(`style attribute is not allowed. Use ":" action instead.`);
+      return;
+    }
     const parent = env.customData.get(parentVNodeKey)! as VNode;
     const local = env.context;
     parent.attributes[this.name] = () => {
