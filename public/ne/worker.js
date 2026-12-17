@@ -1012,13 +1012,66 @@ var Runtime = class {
     return this.env.code.get(this.env.address.module)[this.env.address.line];
   }
 };
+// src/live-view/css-declaration-container.ts
+class CssDeclarationContainer {
+  property;
+  value;
+  constructor(property, value) {
+    this.property = property;
+    this.value = value;
+  }
+  get declaration() {
+    return `${this.property}: ${this.value()}`;
+  }
+}
+
+// src/live-view/css-style-container.ts
+class CssStyleContainer {
+  declarations;
+  selector;
+  children = [];
+  constructor(selector = "", declarations = []) {
+    this.selector = selector;
+    this.declarations = declarations;
+  }
+  addInline(property, value) {
+    this.declarations.push(new CssDeclarationContainer(property, value));
+  }
+  get inlines() {
+    return this.declarations.length === 0 ? {} : { style: this.declarations.map((d) => d.declaration).join("; ") };
+  }
+  addDeclaration(property, value) {
+    this.addInline(property, () => value);
+  }
+  getDeclarationLines(indent) {
+    return this.declarations.map((d) => `${"  ".repeat(indent)}${d.declaration};`).join(`
+`);
+  }
+  addRule(selector) {
+    const child = new CssStyleContainer(selector);
+    this.children.push(child);
+    return child;
+  }
+  getRules(indent) {
+    if (this.selector) {
+      return `${"  ".repeat(indent)}${this.selector} {
+` + `${this.getDeclarationLines(indent + 1)}
+` + `${this.children.map((c) => `
+${c.getRules(indent + 1)}`).join("")}` + `${"  ".repeat(indent)}}
+`;
+    } else {
+      return this.children.map((c) => c.getRules(indent)).join("");
+    }
+  }
+}
+
 // src/live-view/v-node.ts
 class VNode {
   tagName;
   children = [];
   content;
   attributes = {};
-  styles = {};
+  styles = new CssStyleContainer;
   eventListeners = {};
   willBeRemoved = false;
   constructor({ tagName, content }) {
@@ -1026,6 +1079,7 @@ class VNode {
     this.content = content;
   }
 }
+var parentVNodeKey = "parentVNode";
 
 // src/live-view/tag-block.ts
 class TagBlock extends Block {
@@ -1033,13 +1087,13 @@ class TagBlock extends Block {
   constructor(tagName, addr) {
     let parentTag;
     super(Kind.Custom, addr, (env) => {
-      parentTag = env.customData.get("parent");
-      env.customData.set("parent", new VNode({ tagName: this.tagName }));
+      parentTag = env.customData.get(parentVNodeKey);
+      env.customData.set(parentVNodeKey, new VNode({ tagName: this.tagName }));
       return true;
     }, (env) => {
-      if (parentTag && env.customData.get("parent") !== parentTag) {
-        parentTag.children.push(env.customData.get("parent"));
-        env.customData.set("parent", parentTag);
+      if (parentTag && env.customData.get(parentVNodeKey) !== parentTag) {
+        parentTag.children.push(env.customData.get(parentVNodeKey));
+        env.customData.set(parentVNodeKey, parentTag);
       }
       env.address.shift(-1);
       return Result.Shifted;
@@ -1063,8 +1117,8 @@ class NodeElement {
     this.tagName = tagName;
   }
   execute(env) {
-    if (this.tagName === "script") {
-      throw new Error("Script tags are not allowed");
+    if (["script"].includes(this.tagName)) {
+      throw new Error(`${this.tagName} tags are not allowed`);
     }
     const tagBlock = new TagBlock(this.tagName, env.address);
     tagBlock.willEnter(env);
@@ -1078,7 +1132,7 @@ class StaticText {
     this.text = text;
   }
   execute(env) {
-    const parent = env.customData.get("parent");
+    const parent = env.customData.get(parentVNodeKey);
     const text = env.evaluate(this.text)?.toString();
     parent.children.push(new VNode({ content: text }));
   }
@@ -1093,15 +1147,15 @@ class Attribute {
     this.value = value;
   }
   execute(env) {
-    if (this.name === "id") {
-      console.error(`id="" is not supported. Use data-ne-id="" instead. (${this.name})`);
-      return;
-    }
     if (this.name.toLowerCase().startsWith("on")) {
       console.error(`Event attributes are not supported: ${this.name}`);
       return;
     }
-    const parent = env.customData.get("parent");
+    if (["style"].includes(this.name)) {
+      console.error(`style attribute is not allowed. Use ":" action instead.`);
+      return;
+    }
+    const parent = env.customData.get(parentVNodeKey);
     const local = env.context;
     parent.attributes[this.name] = () => {
       const previousContext = env.context;
@@ -1113,24 +1167,57 @@ class Attribute {
   }
 }
 
-// src/custom-action/style.ts
-class Style {
-  name;
+// src/custom-action/css-selector.ts
+class CssSelector {
+  selector;
+  constructor(selector) {
+    this.selector = selector;
+  }
+  execute(env) {
+    const parentVNode = env.customData.get(parentVNodeKey);
+    if (parentVNode.tagName !== "style") {
+      console.error("CSS selector must be used inside <style> action.");
+      return;
+    }
+    const parentSelector = env.customData.get(parentSelectorKey) ?? env.customData.get(parentVNodeKey).styles;
+    const block = new Block(Kind.Custom, env.address, () => {
+      const childSelector = parentSelector.addRule(this.selector);
+      env.customData.set(parentSelectorKey, childSelector);
+      return true;
+    }, (env) => {
+      env.customData.set(parentSelectorKey, parentSelector);
+      env.address.shift(-1);
+      return Result.Shifted;
+    });
+    block.willEnter(env);
+  }
+}
+var parentSelectorKey = "parentSelector";
+
+// src/custom-action/css-declaration.ts
+class CssDeclaration {
+  property;
   value;
   constructor(name, value) {
-    this.name = name;
+    this.property = name;
     this.value = value;
   }
   execute(env) {
-    const parent = env.customData.get("parent");
+    const parentVNode = env.customData.get(parentVNodeKey);
     const local = env.context;
-    parent.styles[this.name] = () => {
+    const value = () => {
       const previousContext = env.context;
       env.context = local;
-      const value = env.evaluate(this.value);
+      const v = env.evaluate(this.value);
       env.context = previousContext;
-      return value;
+      return v;
     };
+    if (parentVNode.tagName === "style") {
+      const parentSelector = env.customData.get(parentSelectorKey);
+      parentSelector.addDeclaration(this.property, value());
+    } else {
+      parentVNode.styles.addInline(this.property, value);
+    }
   }
 }
 
@@ -1147,12 +1234,12 @@ class On {
     this.dynamicEventValue = dynamicEventValue;
   }
   execute(env) {
-    const parent = env.customData.get("parent");
+    const parent = env.customData.get(parentVNodeKey);
     const staticEventValue = env.evaluate(this.staticEventValue);
     const local = env.context;
     parent.eventListeners["on" + this.eventName] = () => {
-      const previousParent = env.customData.get("parent");
-      env.customData.set("parent", parent);
+      const previousParent = env.customData.get(parentVNodeKey);
+      env.customData.set(parentVNodeKey, parent);
       const previousContext = env.context;
       env.context = local;
       const listener = env.evaluate(this.listener);
@@ -1163,7 +1250,7 @@ class On {
       const dynamicEventValue = env.evaluate(this.dynamicEventValue);
       env.context = previousContext;
       listener(staticEventValue, dynamicEventValue);
-      env.customData.set("parent", previousParent);
+      env.customData.set(parentVNodeKey, previousParent);
     };
   }
 }
@@ -1175,7 +1262,7 @@ class DynamicText {
     this.value = value;
   }
   execute(env) {
-    const parent = env.customData.get("parent");
+    const parent = env.customData.get(parentVNodeKey);
     const local = env.context;
     parent.children.push(new VNode({
       content: () => {
@@ -1199,7 +1286,7 @@ class Value {
   }
   execute(env) {
     const root = document.getElementById("ne-viewer")?.shadowRoot;
-    const elem = root?.querySelector(`[data-ne-id="${this.id}"]`);
+    const elem = root?.getElementById(this.id);
     let value = null;
     if (elem instanceof HTMLInputElement) {
       switch (elem.type) {
@@ -1226,7 +1313,7 @@ class Value {
 // src/custom-action/remove.ts
 class Remove {
   execute(env) {
-    const parent = env.customData.get("parent");
+    const parent = env.customData.get(parentVNodeKey);
     parent.willBeRemoved = true;
   }
 }
@@ -1234,7 +1321,7 @@ class Remove {
 // src/custom-action/clear.ts
 class Clear {
   execute(env) {
-    const parent = env.customData.get("parent");
+    const parent = env.customData.get(parentVNodeKey);
     parent.children.splice(0, parent.children.length);
   }
 }
@@ -1262,10 +1349,14 @@ function runCode(code) {
     const value = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
     return new Attribute(name, value);
   });
+  runtime.defineAction("{}", (stmt) => {
+    const selector = stmt[indexes_exports.Statement.FirstArg];
+    return new CssSelector(selector);
+  });
   runtime.defineAction(":", (stmt, exprParser) => {
     const name = stmt[indexes_exports.Statement.FirstArg];
     const value = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg + 1]);
-    return new Style(name, value);
+    return new CssDeclaration(name, value);
   });
   runtime.defineAction("on", (stmt, exprParser) => {
     const eventName = exprParser.readExpr(stmt[indexes_exports.Statement.FirstArg]);
@@ -1287,7 +1378,7 @@ function runCode(code) {
   });
   runtime.env.context.register("code", JSON.parse(code));
   runtime.run();
-  return runtime.env.customData.get("parent");
+  return runtime.env.customData.get(parentVNodeKey);
 }
 
 // src/worker/worker.ts
