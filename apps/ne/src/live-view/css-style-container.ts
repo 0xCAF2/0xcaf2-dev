@@ -24,21 +24,26 @@ export class CssStyleContainer {
     this.addInline(property, () => value);
   }
 
-  get declarationLines(): string {
-    return this.declarations.map((d) => `${d.declaration};`).join("\n");
+  getDeclarationLines(indent: number): string {
+    return this.declarations.map((d) => `${"  ".repeat(indent)}${d.declaration};`).join("\n");
   }
 
   addRule(selector: string) {
-    this.children.push(new CssStyleContainer(selector, this.declarations));
+    const child = new CssStyleContainer(selector);
+    this.children.push(child);
+    return child;
   }
 
-  get rules(): string {
-    if (this.children.length > 0) {
-      return this.children
-        .map((r) => `${r.selector} {\n${r.declarationLines} ${r.rules} \n}`)
-        .join("\n");
+  getRules(indent: number): string {
+    if (this.selector) {
+      return (
+        `${"  ".repeat(indent)}${this.selector} {\n` +
+        `${this.getDeclarationLines(indent + 1)}\n` +
+        `${this.children.map((c) => `\n${c.getRules(indent + 1)}`).join("")}` +
+        `${"  ".repeat(indent)}}\n`
+      );
     } else {
-      return "";
+      return this.children.map((c) => c.getRules(indent)).join("");
     }
   }
 }

@@ -7,9 +7,9 @@ export function renderVNode(vnode: VNode, shadowRoot?: ShadowRoot): ComponentChi
     return null;
   }
   if (vnode.tagName === "style") {
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(vnode.styles.rules);
-    if (shadowRoot) {
+    if (shadowRoot && shadowRoot.adoptedStyleSheets.length === 0) {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(vnode.styles.getRules(0));
       shadowRoot.adoptedStyleSheets = [sheet];
     }
     return null;

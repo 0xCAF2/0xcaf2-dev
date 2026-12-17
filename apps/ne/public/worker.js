@@ -1038,26 +1038,29 @@ class CssStyleContainer {
     this.declarations.push(new CssDeclarationContainer(property, value));
   }
   get inlines() {
-    return this.declarations.map((d) => d.declaration).join("; ");
+    return this.declarations.length === 0 ? {} : { style: this.declarations.map((d) => d.declaration).join("; ") };
   }
   addDeclaration(property, value) {
-    this.addInline(property, value);
+    this.addInline(property, () => value);
   }
-  get declarationLines() {
-    return this.declarations.map((d) => d.declaration).join(`;
+  getDeclarationLines(indent) {
+    return this.declarations.map((d) => `${"  ".repeat(indent)}${d.declaration};`).join(`
 `);
   }
   addRule(selector) {
-    this.children.push(new CssStyleContainer(selector, this.declarations));
+    const child = new CssStyleContainer(selector);
+    this.children.push(child);
+    return child;
   }
-  get rules() {
-    if (this.children.length > 0) {
-      return this.children.map((r) => `${r.selector} {
-${r.declarationLines} ${r.rules} 
-}`).join(`
-`);
+  getRules(indent) {
+    if (this.selector) {
+      return `${"  ".repeat(indent)}${this.selector} {
+` + `${this.getDeclarationLines(indent + 1)}
+` + `${this.children.map((c) => `
+${c.getRules(indent + 1)}`).join("")}` + `${"  ".repeat(indent)}}
+`;
     } else {
-      return "";
+      return this.children.map((c) => c.getRules(indent)).join("");
     }
   }
 }
@@ -1148,6 +1151,10 @@ class Attribute {
       console.error(`Event attributes are not supported: ${this.name}`);
       return;
     }
+    if (["style"].includes(this.name)) {
+      console.error(`style attribute is not allowed. Use ":" action instead.`);
+      return;
+    }
     const parent = env.customData.get(parentVNodeKey);
     const local = env.context;
     parent.attributes[this.name] = () => {
@@ -1159,6 +1166,33 @@ class Attribute {
     };
   }
 }
+
+// src/custom-action/css-selector.ts
+class CssSelector {
+  selector;
+  constructor(selector) {
+    this.selector = selector;
+  }
+  execute(env) {
+    const parentVNode = env.customData.get(parentVNodeKey);
+    if (parentVNode.tagName !== "style") {
+      console.error("CSS selector must be used inside <style> action.");
+      return;
+    }
+    const parentSelector = env.customData.get(parentSelectorKey) ?? env.customData.get(parentVNodeKey).styles;
+    const block = new Block(Kind.Custom, env.address, () => {
+      const childSelector = parentSelector.addRule(this.selector);
+      env.customData.set(parentSelectorKey, childSelector);
+      return true;
+    }, (env) => {
+      env.customData.set(parentSelectorKey, parentSelector);
+      env.address.shift(-1);
+      return Result.Shifted;
+    });
+    block.willEnter(env);
+  }
+}
+var parentSelectorKey = "parentSelector";
 
 // src/custom-action/css-declaration.ts
 class CssDeclaration {
@@ -1179,7 +1213,8 @@ class CssDeclaration {
       return v;
     };
     if (parentVNode.tagName === "style") {
-      parentVNode.styles.addDeclaration(this.property, value);
+      const parentSelector = env.customData.get(parentSelectorKey);
+      parentSelector.addDeclaration(this.property, value());
     } else {
       parentVNode.styles.addInline(this.property, value);
     }
@@ -1288,23 +1323,6 @@ class Clear {
   execute(env) {
     const parent = env.customData.get(parentVNodeKey);
     parent.children.splice(0, parent.children.length);
-  }
-}
-
-// src/custom-action/css-selector.ts
-class CssSelector {
-  selector;
-  constructor(selector) {
-    this.selector = selector;
-  }
-  execute(env) {
-    const block = new Block(Kind.Custom, env.address, () => true, (env) => {
-      const parentVNode = env.customData.get(parentVNodeKey);
-      parentVNode.styles.addRule(this.selector);
-      env.address.shift(-1);
-      return Result.Shifted;
-    });
-    block.willEnter(env);
   }
 }
 
