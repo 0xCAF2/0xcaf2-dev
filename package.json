@@ -1,0 +1,26 @@
+{
+  "name": "0xcaf2-dev",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "lib/*"
+  ],
+  "devDependencies": {
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "catalog": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vite-plus": "1.11.1"
+  },
+  "overrides": {
+    "vite": "catalog:"
+  },
+  "devEngines": {
+    "packageManager":{
+      "name": "bun",
+      "version": "1.5.0",
+      "onFail": "download"
+    }
+  }
+}
