@@ -4,7 +4,7 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
   contents: [
     {
       kind: "category",
-      name: "きほん",
+      name: "データ",
       contents: [
         {
           kind: "block",
@@ -34,6 +34,48 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
           text: "変数を用意する",
           callbackkey: "createVariableButtonPressed",
         },
+        {
+          kind: "block",
+          type: "lists_create_empty",
+        },
+        {
+          kind: "block",
+          type: "lists_create_with",
+          inputs: {
+            ADD0: {
+              shadow: {
+                type: "math_number",
+              },
+            },
+            ADD1: {
+              shadow: {
+                type: "math_number",
+                fields: {
+                  NUM: 1,
+                },
+              },
+            },
+            ADD2: {
+              shadow: {
+                type: "math_number",
+                fields: {
+                  NUM: 2,
+                },
+              },
+            },
+          },
+        },
+        {
+          kind: "block",
+          type: "lists_length",
+          inputs: {
+            VALUE: {
+              shadow: {
+                type: "variables_get",
+              },
+            },
+          },
+        },
       ],
     },
     {
@@ -42,11 +84,19 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
       contents: [
         {
           kind: "block",
-          type: "math_number",
+          type: "controls_if",
         },
         {
           kind: "block",
-          type: "controls_if",
+          type: "logic_compare",
+        },
+        {
+          kind: "block",
+          type: "logic_operation",
+        },
+        {
+          kind: "block",
+          type: "logic_boolean",
         },
       ],
     },
@@ -56,7 +106,11 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
       contents: [
         {
           kind: "block",
-          type: "math_number",
+          type: "controls_forEach",
+        },
+        {
+          kind: "block",
+          type: "controls_flow_statements",
         },
       ],
     },
@@ -66,7 +120,28 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
       contents: [
         {
           kind: "block",
-          type: "math_number",
+          type: "txt",
+          inputs: {
+            CONTENT: {
+              shadow: {
+                type: "txt_content",
+                fields: {
+                  TEXT: "Hello, World.",
+                },
+              },
+            },
+          },
+        },
+        {
+          kind: "block",
+          type: "dtxt",
+          inputs: {
+            CONTENT: {
+              shadow: {
+                type: "variables_get",
+              },
+            },
+          },
         },
       ],
     },

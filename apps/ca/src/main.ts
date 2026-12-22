@@ -3,6 +3,7 @@ import DarkTheme from "@blockly/theme-dark";
 import { toolbox } from "./toolbox";
 import * as Ja from "blockly/msg/ja";
 import "./blocks/string";
+import "./blocks/txt";
 
 // @ts-ignore
 Blockly.setLocale(Ja);
