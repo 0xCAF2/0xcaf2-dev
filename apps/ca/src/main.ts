@@ -8,6 +8,7 @@ import "./blocks/lists";
 
 // @ts-ignore
 Blockly.setLocale(Ja);
+Blockly.Msg["VARIABLES_DEFAULT_NAME"] = "アイテム";
 
 const table = document.createElement("table");
 table.style.width = "100%";

@@ -35,4 +35,10 @@ Blockly.common.defineBlocksWithJsonArray([
     nextStatement: null,
     colour: 260,
   },
+  {
+    type: "objects_create_empty",
+    message0: "空のオブジェクトを作る",
+    output: null,
+    colour: 290,
+  },
 ]);

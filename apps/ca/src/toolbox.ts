@@ -115,6 +115,10 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
             },
           },
         },
+        {
+          kind: "block",
+          type: "objects_create_empty",
+        },
       ],
     },
     {
@@ -124,10 +128,31 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
         {
           kind: "block",
           type: "controls_if",
+          inputs: {
+            IF0: {
+              shadow: {
+                type: "logic_compare",
+                inputs: {
+                  A: {
+                    shadow: {
+                      type: "variables_get",
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
         {
           kind: "block",
           type: "logic_compare",
+          inputs: {
+            A: {
+              shadow: {
+                type: "variables_get",
+              },
+            },
+          },
         },
         {
           kind: "block",
@@ -136,6 +161,13 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
         {
           kind: "block",
           type: "logic_negate",
+          inputs: {
+            BOOL: {
+              shadow: {
+                type: "variables_get",
+              },
+            },
+          },
         },
       ],
     },
@@ -146,6 +178,24 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
         {
           kind: "block",
           type: "controls_forEach",
+          inputs: {
+            LIST: {
+              shadow: {
+                type: "variables_get",
+              },
+            },
+          },
+        },
+        {
+          kind: "block",
+          type: "controls_whileUntil",
+          inputs: {
+            BOOL: {
+              shadow: {
+                type: "logic_compare",
+              },
+            },
+          },
         },
         {
           kind: "block",
