@@ -1,4 +1,5 @@
 import * as Blockly from "blockly/core";
+
 export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
   kind: "categoryToolbox",
   contents: [
@@ -8,7 +9,49 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
       contents: [
         {
           kind: "block",
+          type: "string",
+        },
+        {
+          kind: "block",
           type: "math_number",
+        },
+        {
+          kind: "block",
+          type: "math_arithmetic",
+          inputs: {
+            A: {
+              shadow: {
+                type: "variables_get",
+              },
+            },
+            B: {
+              shadow: {
+                type: "math_number",
+                fields: {
+                  NUM: 1,
+                },
+              },
+            },
+          },
+        },
+        {
+          kind: "block",
+          type: "math_modulo",
+          inputs: {
+            DIVIDEND: {
+              shadow: {
+                type: "variables_get",
+              },
+            },
+            DIVISOR: {
+              shadow: {
+                type: "math_number",
+                fields: {
+                  NUM: 2,
+                },
+              },
+            },
+          },
         },
         {
           kind: "block",
@@ -24,10 +67,6 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
         {
           kind: "block",
           type: "variables_get",
-        },
-        {
-          kind: "block",
-          type: "string",
         },
         {
           kind: "button",
@@ -209,11 +248,43 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
       contents: [
         {
           kind: "block",
-          type: "txt",
+          type: "html_tag",
+        },
+        {
+          kind: "block",
+          type: "html_attribute",
+          inputs: {
+            VALUE: {
+              shadow: {
+                type: "string",
+                fields: {
+                  VALUE: "",
+                },
+              },
+            },
+          },
+        },
+        {
+          kind: "block",
+          type: "css_declaration",
+          inputs: {
+            VALUE: {
+              shadow: {
+                type: "text_content",
+                fields: {
+                  TEXT: "skyblue",
+                },
+              },
+            },
+          },
+        },
+        {
+          kind: "block",
+          type: "html_text_content",
           inputs: {
             CONTENT: {
               shadow: {
-                type: "txt_content",
+                type: "text_content",
                 fields: {
                   TEXT: "Hello, World.",
                 },
@@ -223,7 +294,7 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
         },
         {
           kind: "block",
-          type: "dtxt",
+          type: "html_dynamic_text_content",
           inputs: {
             CONTENT: {
               shadow: {

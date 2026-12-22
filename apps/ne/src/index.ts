@@ -1,1 +1,1 @@
-export { runCode } from "./live-view/run-code";
+export { runCode, webAction } from "./live-view/run-code";

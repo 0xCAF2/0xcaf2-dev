@@ -3,8 +3,11 @@ import DarkTheme from "@blockly/theme-dark";
 import { toolbox } from "./toolbox";
 import * as Ja from "blockly/msg/ja";
 import "./blocks/string";
-import "./blocks/txt";
+import "./blocks/html-text-content";
 import "./blocks/lists";
+import "./blocks/html-tag";
+import "./blocks/html-attribute";
+import "./blocks/css-declaration";
 
 // @ts-ignore
 Blockly.setLocale(Ja);
@@ -29,7 +32,7 @@ blocklyArea.appendChild(blocklyDiv);
 tr.appendChild(blocklyArea);
 tbody.appendChild(tr);
 table.appendChild(tbody);
-document.getElementById("app").appendChild(table);
+document.getElementById("app")!.appendChild(table);
 
 const workspace = Blockly.inject(blocklyDiv, {
   oneBasedIndex: false,
@@ -42,6 +45,12 @@ const workspace = Blockly.inject(blocklyDiv, {
   },
 });
 
+/*
+ * Portions of this code are based on:
+ * https://docs.blockly.com/guides/configure/resizable/#3-position-the-workspace
+ *
+ * Modified by Roki Turner.
+ */
 const onresize = function () {
   let element: HTMLElement = blocklyArea;
   let x = 0;

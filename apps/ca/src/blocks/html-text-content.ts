@@ -2,7 +2,7 @@ import * as Blockly from "blockly";
 
 Blockly.common.defineBlocksWithJsonArray([
   {
-    type: "txt",
+    type: "html_text_content",
     message0: "書く %1",
     args0: [
       {
@@ -15,7 +15,7 @@ Blockly.common.defineBlocksWithJsonArray([
     colour: 160,
   },
   {
-    type: "dtxt",
+    type: "html_dynamic_text_content",
     message0: "後で書く %1",
     args0: [
       {
@@ -25,10 +25,10 @@ Blockly.common.defineBlocksWithJsonArray([
     ],
     previousStatement: null,
     nextStatement: null,
-    colour: 0,
+    colour: 330,
   },
   {
-    type: "txt_content",
+    type: "text_content",
     message0: "%1",
     args0: [
       {

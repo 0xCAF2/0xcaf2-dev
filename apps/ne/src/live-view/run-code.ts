@@ -12,6 +12,20 @@ import { Remove } from "../custom-action/remove.ts";
 import { Clear } from "../custom-action/clear.ts";
 import { CssSelector } from "../custom-action/css-selector.ts";
 
+export const webAction = {
+  Root: "html",
+  Tag: "<>",
+  Text: "txt",
+  DynamicText: "dtxt",
+  Attribute: "at",
+  CssSelector: "{}",
+  CssDeclaration: ":",
+  EventHandler: "on",
+  GetValue: "value",
+  Remove: "remove",
+  Clear: "clear",
+};
+
 export function runCode(code: string): VNode {
   const runtime = new Runtime(code);
   runtime.defineAction("html", () => {
