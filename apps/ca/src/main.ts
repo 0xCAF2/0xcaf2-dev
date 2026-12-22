@@ -4,6 +4,7 @@ import { toolbox } from "./toolbox";
 import * as Ja from "blockly/msg/ja";
 import "./blocks/string";
 import "./blocks/txt";
+import "./blocks/lists";
 
 // @ts-ignore
 Blockly.setLocale(Ja);

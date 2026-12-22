@@ -38,6 +38,7 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
           kind: "block",
           type: "lists_create_empty",
         },
+
         {
           kind: "block",
           type: "lists_create_with",
@@ -76,6 +77,44 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
             },
           },
         },
+        {
+          kind: "block",
+          type: "lists_subscript",
+          inputs: {
+            LIST: {
+              shadow: {
+                type: "variables_get",
+              },
+            },
+            INDEX: {
+              shadow: {
+                type: "math_number",
+                fields: {
+                  NUM: 0,
+                },
+              },
+            },
+          },
+        },
+        {
+          kind: "block",
+          type: "lists_set",
+          inputs: {
+            LIST: {
+              shadow: {
+                type: "lists_subscript",
+              },
+            },
+            TO: {
+              shadow: {
+                type: "math_number",
+                fields: {
+                  NUM: 0,
+                },
+              },
+            },
+          },
+        },
       ],
     },
     {
@@ -96,7 +135,7 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
         },
         {
           kind: "block",
-          type: "logic_boolean",
+          type: "logic_negate",
         },
       ],
     },
