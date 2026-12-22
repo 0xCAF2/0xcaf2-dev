@@ -1,5 +1,6 @@
 import * as Blockly from "blockly";
 import { Keyword as k } from "calcium-js";
+import { webAction } from "@repo/ne";
 
 export const generator = new Blockly.CodeGenerator("calcium-js");
 
@@ -22,8 +23,8 @@ generator.scrub_ = function (_block, code, _opt_thisOnly) {
 };
 
 generator.finish = function (code) {
-  const start = JSON.stringify([1, [], "html"]);
-  const end = JSON.stringify([1, [], "end"]);
+  const start = JSON.stringify([1, [], webAction.Root]);
+  const end = JSON.stringify([1, [], k.Action.End]);
   return `[${start},${code}${end}]`;
 };
 

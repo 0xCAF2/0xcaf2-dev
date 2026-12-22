@@ -13,5 +13,5 @@ g.forBlock["html_dynamic_text_content"] = (block) => {
 
 g.forBlock["text_content"] = (block) => {
   const content = block.getFieldValue("TEXT") || "Hello, World.";
-  return [content, 0];
+  return [`"${content}"`, 0];
 };

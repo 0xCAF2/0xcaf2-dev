@@ -8,6 +8,10 @@ import "./blocks/lists";
 import "./blocks/html-tag";
 import "./blocks/html-attribute";
 import "./blocks/css-declaration";
+import { signal } from "@preact/signals";
+import { generator } from "./generator";
+import { render } from "preact";
+import { runCode, renderVNode } from "@repo/ne";
 
 // @ts-ignore
 Blockly.setLocale(Ja);
@@ -73,4 +77,19 @@ onresize();
 
 workspace.registerButtonCallback("createVariableButtonPressed", () => {
   Blockly.Variables.createVariableButtonHandler(workspace);
+});
+
+// show result layer when run-button clicked
+const resultLayer = document.getElementById("result");
+const runButton = document.getElementById("run-button");
+
+const isRunning = signal(false);
+runButton.addEventListener("click", () => {
+  resultLayer.classList.toggle("visible");
+  isRunning.value = !isRunning.value;
+  if (isRunning.value) {
+    const code = generator.workspaceToCode(workspace);
+    console.log(code);
+    render(renderVNode(runCode(code)), resultLayer);
+  }
 });
