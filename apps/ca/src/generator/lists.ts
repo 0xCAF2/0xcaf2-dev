@@ -20,7 +20,7 @@ g.forBlock["lists_create_empty"] = () => {
 g.forBlock["lists_create_with"] = (block) => {
   const items = [];
   for (let i = 0; i < (block as any).itemCount_; i++) {
-    items.push(g.valueToCode(block, "ADD" + i, 0) || num0Literal);
+    items.push(JSON.parse(g.valueToCode(block, "ADD" + i, 0) || num0Literal));
   }
   return [JSON.stringify([k.Expression.ArrayLiteral, items]), 0];
 };
