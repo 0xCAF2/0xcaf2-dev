@@ -3,7 +3,7 @@ import { Keyword as k } from "calcium-js";
 
 g.forBlock["math_number"] = (block) => {
   const value = block.getFieldValue("NUM") || "0";
-  const code = [k.Expression.NumberLiteral, value];
+  const code = [k.Expression.NumberLiteral, value.toString()];
   return [JSON.stringify(code), 0];
 };
 

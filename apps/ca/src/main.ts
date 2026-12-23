@@ -126,7 +126,6 @@ function run(code: string): Worker {
   return worker;
 }
 
-var send: Function | null = null;
 let handleId: number | null = null;
 workspace.addChangeListener((e: Blockly.Events.Abstract) => {
   if (e.isUiEvent) return;
@@ -134,8 +133,8 @@ workspace.addChangeListener((e: Blockly.Events.Abstract) => {
     clearTimeout(handleId);
   }
   handleId = setTimeout(() => {
-    if (send) {
-      send(JSON.stringify(Blockly.serialization.workspaces.save(workspace)));
+    if (window["send"]) {
+      window["send"](JSON.stringify(Blockly.serialization.workspaces.save(workspace)));
     }
     console.log("Sent ws.");
     handleId = null;
@@ -173,3 +172,11 @@ workspace.addChangeListener((e: Blockly.Events.Abstract) => {
   if (e.isUiEvent) return;
   save(workspace);
 });
+
+window["loadWs"] = (code: any) => {
+  if (typeof code === "string" || code instanceof String) {
+    Blockly.serialization.workspaces.load(JSON.parse(code.toString()), workspace);
+    return;
+  }
+  Blockly.serialization.workspaces.load(code, workspace);
+};
