@@ -263,6 +263,24 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
             BOOL: {
               shadow: {
                 type: "logic_compare",
+                fields: {
+                  OP: "LT",
+                },
+                inputs: {
+                  A: {
+                    shadow: {
+                      type: "variables_get",
+                    },
+                  },
+                  B: {
+                    shadow: {
+                      type: "math_number",
+                      fields: {
+                        NUM: 0,
+                      },
+                    },
+                  },
+                },
               },
             },
           },
