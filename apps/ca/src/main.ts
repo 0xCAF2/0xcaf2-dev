@@ -81,15 +81,95 @@ workspace.registerButtonCallback("createVariableButtonPressed", () => {
 
 // show result layer when run-button clicked
 const resultLayer = document.getElementById("result");
+resultLayer.attachShadow({ mode: "open" });
 const runButton = document.getElementById("run-button");
 
 const isRunning = signal(false);
+let worker: Worker | null = null;
+
 runButton.addEventListener("click", () => {
   resultLayer.classList.toggle("visible");
+  runButton.classList.toggle("running");
   isRunning.value = !isRunning.value;
   if (isRunning.value) {
     const code = generator.workspaceToCode(workspace);
     console.log(code);
-    render(renderVNode(runCode(code)), resultLayer);
+    worker = run(code);
+    return;
   }
+  if (worker) {
+    worker.terminate();
+    worker = null;
+    render("計算中...", resultLayer.shadowRoot);
+  }
+});
+
+const workerUrl = URL.createObjectURL(
+  new Blob([document.getElementById("worker").textContent], { type: "application/javascript" }),
+);
+
+function run(code: string): Worker {
+  const worker = new Worker(workerUrl);
+  const shadowRoot = resultLayer.shadowRoot;
+  worker.onmessage = () => {
+    try {
+      const vnode = runCode(code);
+      render(renderVNode(vnode, shadowRoot), shadowRoot);
+    } catch (e) {
+      render(e, shadowRoot);
+    }
+  };
+  worker.onerror = (e) => {
+    render(e, shadowRoot);
+  };
+  worker.postMessage({ code });
+  return worker;
+}
+
+var send: Function | null = null;
+let handleId: number | null = null;
+workspace.addChangeListener((e: Blockly.Events.Abstract) => {
+  if (e.isUiEvent) return;
+  if (handleId) {
+    clearTimeout(handleId);
+  }
+  handleId = setTimeout(() => {
+    if (send) {
+      send(JSON.stringify(Blockly.serialization.workspaces.save(workspace)));
+    }
+    console.log("Sent ws.");
+    handleId = null;
+  }, 5000);
+});
+
+/*
+ * Portions of this code are based on blockly.
+ *
+ * Copyright 2023 Google LLC
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Modified by Roki Turner.
+ */
+const storageKey = "カルシウム2+";
+
+const save = (ws: Blockly.Workspace) => {
+  const data = Blockly.serialization.workspaces.save(ws);
+  window.localStorage?.setItem(storageKey, JSON.stringify(data));
+};
+
+const load = (ws: Blockly.Workspace) => {
+  const data = window.localStorage?.getItem(storageKey);
+  if (!data) return;
+
+  // Don't emit events during loading.
+  Blockly.Events.disable();
+  Blockly.serialization.workspaces.load(JSON.parse(data), ws, undefined);
+  Blockly.Events.enable();
+};
+
+load(workspace);
+
+workspace.addChangeListener((e: Blockly.Events.Abstract) => {
+  if (e.isUiEvent) return;
+  save(workspace);
 });

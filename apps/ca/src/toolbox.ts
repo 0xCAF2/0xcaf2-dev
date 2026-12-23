@@ -142,6 +142,21 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
             LIST: {
               shadow: {
                 type: "lists_subscript",
+                inputs: {
+                  LIST: {
+                    shadow: {
+                      type: "variables_get",
+                    },
+                  },
+                  INDEX: {
+                    shadow: {
+                      type: "math_number",
+                      fields: {
+                        NUM: 0,
+                      },
+                    },
+                  },
+                },
               },
             },
             TO: {
@@ -177,6 +192,14 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
                       type: "variables_get",
                     },
                   },
+                  B: {
+                    shadow: {
+                      type: "math_number",
+                      fields: {
+                        NUM: 0,
+                      },
+                    },
+                  },
                 },
               },
             },
@@ -189,6 +212,14 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
             A: {
               shadow: {
                 type: "variables_get",
+              },
+            },
+            B: {
+              shadow: {
+                type: "math_number",
+                fields: {
+                  NUM: 0,
+                },
               },
             },
           },
