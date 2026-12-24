@@ -140,7 +140,7 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
           type: "lists_set",
           inputs: {
             LIST: {
-              shadow: {
+              block: {
                 type: "lists_subscript",
                 inputs: {
                   LIST: {
@@ -184,7 +184,7 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
           type: "controls_if",
           inputs: {
             IF0: {
-              shadow: {
+              block: {
                 type: "logic_compare",
                 inputs: {
                   A: {
@@ -261,7 +261,7 @@ export const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
           type: "controls_whileUntil",
           inputs: {
             BOOL: {
-              shadow: {
+              block: {
                 type: "logic_compare",
                 fields: {
                   OP: "LT",

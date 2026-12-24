@@ -5,9 +5,9 @@ g.forBlock["controls_flow_statements"] = (block) => {
   const flow = block.getFieldValue("FLOW");
   let code = "";
   if (flow === "BREAK") {
-    code = JSON.stringify([state.indent, k.Action.Break]) + ",";
+    code = JSON.stringify([state.indent, [], k.Action.Break]) + ",";
   } else if (flow === "CONTINUE") {
-    code = JSON.stringify([state.indent, k.Action.Continue]) + ",";
+    code = JSON.stringify([state.indent, [], k.Action.Continue]) + ",";
   }
   return code;
 };
