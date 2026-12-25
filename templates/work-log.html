@@ -25,13 +25,23 @@
         > small::after {
           content: "\A[" var(--proj-name) "] ";
           white-space: pre;
+          color: #ddd;
         }
+      }
+      small {
+        color: #bbb;
       }
     </style>
   </head>
   <body>
     <h1>Work Log</h1>
     <section id="log-entries">
+      <p>
+        <small>[2026.12.25]</small> Updated
+        <a href="https://0xcaf2.github.io/calcium-editor/">Calcium Editor</a> to fix
+        <a href="https://github.com/0xCAF2/calcium-editor/pull/19">some minor issues</a>.
+      </p>
+      <p data-proj="Ca"><small>[2026.12.20 - 12.24]</small> Developed the Ca editor (Jp).</p>
       <p data-proj="Ne">
         <small>[2026.12.17]</small> Modified the behavior of a style tag in
         <a href="/ne/">the Ne editor</a>.
