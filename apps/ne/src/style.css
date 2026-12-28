@@ -1,4 +1,31 @@
+:root {
+  --ne-indent-size: 16px;
+  --ne-indent-dot-size: 4px;
+  --ne-indent-color: lightskyblue;
+  --ne-keyword-size: 32px;
+}
+
 body {
   background-color: #333;
   color: #fff;
+}
+
+.tile-line {
+  display: flex;
+  align-items: center;
+}
+
+.tile-indent {
+  padding: var(--ne-indent-size);
+  border-left: 1px solid var(--ne-indent-color);
+}
+
+.tile-keyword {
+  width: var(--ne-keyword-size);
+  height: var(--ne-keyword-size);
+  overflow: visible;
+
+  &:hover {
+    background-color: #666;
+  }
 }
