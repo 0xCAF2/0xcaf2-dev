@@ -3,7 +3,8 @@
   "private": true,
   "workspaces": [
     "apps/*",
-    "lib/*"
+    "lib/*",
+    "pages/*"
   ],
   "devDependencies": {
     "vite": "catalog:",
