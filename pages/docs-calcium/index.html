@@ -7,36 +7,31 @@
     <title>Docs | Calcium Interpreter Language</title>
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-        <main>
-          <h1>What is the Calcium interpreter language?</h1>
-          <h2>Core Concepts</h2>
-          <div>
-            <ul>
-              <li>Calcium gets JSON input and interprets it to perform <i>actions</i>.</li>
-              <li>
-                It is designed to be simple and flexible to generate code <b>dynamically</b> or
-                <b>programmatically</b>.
-              </li>
-              <li>
-                For educational purposes, variable names can include whitespaces in natural words.
-              </li>
-            </ul>
-            <p>
-              Calcium uses arrays to represent each line of code. Those arrays correspond to statements,
-              called as "actions" here.
-            </p>
-          </div>
-          <h3>Running JSON as Code</h3>
-          <div>
-            <p>
-              Actions are like mnemonic instructions that tell Calcium what to do. Each action is
-              represented as an array, where the <i>third</i> element is the kind of action, and the
-              rest followings are its arguments. For example,
-            </p>
-            <div>
-              <pre><code id="sample-fib">
+    <h1>Calcium Interpreter Language</h1>
+    <h2>Core Concepts</h2>
+    <div>
+      <ul>
+        <li>Calcium gets JSON input and interprets it to perform <i>actions</i>.</li>
+        <li>
+          It is designed to be simple and flexible to generate code <b>dynamically</b> or
+          <b>programmatically</b>.
+        </li>
+        <li>For educational purposes, variable names can include whitespaces in natural words.</li>
+      </ul>
+      <p>
+        Calcium uses arrays to represent each line of code. Those arrays correspond to statements,
+        called as "actions" here.
+      </p>
+    </div>
+    <h3>Running JSON as Code</h3>
+    <div>
+      <p>
+        Actions are like mnemonic instructions that tell Calcium what to do. Each action is
+        represented as an array, where the <i>third</i> element is the kind of action, and the rest
+        followings are its arguments. For example,
+      </p>
+      <div>
+        <pre><code id="sample-fib">
 [
 [1, [], "function", "fib", ["n"]],
   [2, [], "ifs"],
@@ -51,10 +46,10 @@
 ]
         </code>
           </pre>
-            </div>
-            <p>The code above corresponds to:</p>
-            <div>
-              <pre><code>
+      </div>
+      <p>The code above corresponds to:</p>
+      <div>
+        <pre><code>
     function fib(n) {
       if (n === 0) {
         return 0;
@@ -66,49 +61,49 @@
     }
     console.log(fib(10));
           </code></pre>
-            </div>
-          </div>
-          <h3>Try It Now!</h3>
-          <div style="background-color: #666; margin-top: 0;">
-            <p>You can run the JSON code using the Calcium interpreter on JavaScript environments.</p>
-            <p>
-              <strong>Note: </strong>In this example, custom "print" action is used to output the result
-              instead of the standard <code>console.log()</code>.
-            </p>
-            <textarea id="json-input" rows="10" cols="50"></textarea>
-            <div style="display: flex; align-items: center">
-              <button id="run-button" style="width: 48px; height: 32px; margin: 16px">Run</button>
-              <pre id="output" style="margin-left: 10px"></pre>
-            </div>
-            <p>
-              <small
-                >Hint: Change the value of <code>["num", "10"]</code> at last position of the JSON to
-                different numbers as a string (e.g. <code>["num", "8"]</code>) to see how the output
-                changes.</small
-              >
-            </p>
-          </div>
+      </div>
+    </div>
+    <h3>Try It Now!</h3>
+    <div style="background-color: #666; margin-top: 0">
+      <p>You can run the JSON code using the Calcium interpreter on JavaScript environments.</p>
+      <p>
+        <strong>Note: </strong>In this example, custom "print" action is used to output the result
+        instead of the standard <code>console.log()</code>.
+      </p>
+      <textarea id="json-input" rows="10" cols="50"></textarea>
+      <div style="display: flex; align-items: center">
+        <button id="run-button" style="width: 48px; height: 32px; margin: 16px">Run</button>
+        <pre id="output" style="margin-left: 10px"></pre>
+      </div>
+      <p>
+        <small
+          >Hint: Change the value of <code>["num", "10"]</code> at last position of the JSON to
+          different numbers as a string (e.g. <code>["num", "8"]</code>) to see how the output
+          changes.</small
+        >
+      </p>
+    </div>
 
-          <h2>Getting Started</h2>
-          <div>
-            <ul>
-              <li>
-                Calcium is available as npm package. Install it via <code>npm install calcium-js</code>.
-              </li>
-              <li>
-                To use Calcium, import a <code>Runtime</code> class from the package:
-                <code>import { Runtime } from "calcium-js";</code>
-              </li>
-              <li>The <strong>subset</strong> of JavaScript code can be converted to Calcium code.</li>
-            </ul>
-          </div>
-          <div>
-            <p>
-              After importing the <code>Runtime</code>, its instance accepts Calcium code and some
-              options as arguments.
-            </p>
-            <div>
-              <pre><code>import { Runtime } from "calcium-js";
+    <h2>Getting Started</h2>
+    <div>
+      <ul>
+        <li>
+          Calcium is available as npm package. Install it via <code>npm install calcium-js</code>.
+        </li>
+        <li>
+          To use Calcium, import a <code>Runtime</code> class from the package:
+          <code>import { Runtime } from "calcium-js";</code>
+        </li>
+        <li>The <strong>subset</strong> of JavaScript code can be converted to Calcium code.</li>
+      </ul>
+    </div>
+    <div>
+      <p>
+        After importing the <code>Runtime</code>, its instance accepts Calcium code and some options
+        as arguments.
+      </p>
+      <div>
+        <pre><code>import { Runtime } from "calcium-js";
     import { convert } from "calcium-js/tool";
 
     const code = convert(`console.log("Hello, World.")`); <span class="comment">// Get JSON representation of Calcium code from JS code</span>
@@ -122,53 +117,50 @@
     });
     runtime.run(); <span class="comment">// Execute the Calcium code</span>
     </code></pre>
-            </div>
-          </div>
+      </div>
+    </div>
 
-          <h2>"Actions" in Calcium</h2>
-          <div>
-            <ul>
-              <li>
-                Basic actions such as <code>while</code>, <code>if</code>, and <code>function</code> (or
-                <code>def</code> in Python) are available.
-              </li>
-              <li>
-                Custom actions can be defined using the <code>defineAction()</code> method on the
-                <code>Runtime</code> instance.
-              </li>
-              <li>
-                There is
-                <a href="https://github.com/0xCAF2/calciumpy"
-                  >another implementation of Calcium written in Python</a
-                >, which has similar capabilities, but the built-in actions may differ slightly.
-              </li>
-            </ul>
-          </div>
-          <div>
-            <p>
-              When defining custom actions, the <code>Runtime.defineAction()</code> method allows you to
-              specify the logic for handling specific Calcium statements. It receives the statement and
-              an expression parser as arguments to implement custom behavior based on the statement's
-              content.<br />
-              The statement, represented as a JSON array in Calcium code, contains the block level as
-              the <i>first</i> element, which indicates the nesting level of the statement within the
-              code structure. It must be the number type.<br />
-            </p>
-          </div>
+    <h2>"Actions" in Calcium</h2>
+    <div>
+      <ul>
+        <li>
+          Basic actions such as <code>while</code>, <code>if</code>, and <code>function</code> (or
+          <code>def</code> in Python) are available.
+        </li>
+        <li>
+          Custom actions can be defined using the <code>defineAction()</code> method on the
+          <code>Runtime</code> instance.
+        </li>
+        <li>
+          There is
+          <a href="https://github.com/0xCAF2/calciumpy"
+            >another implementation of Calcium written in Python</a
+          >, which has similar capabilities, but the built-in actions may differ slightly.
+        </li>
+      </ul>
+    </div>
+    <div>
+      <p>
+        When defining custom actions, the <code>Runtime.defineAction()</code> method allows you to
+        specify the logic for handling specific Calcium statements. It receives the statement and an
+        expression parser as arguments to implement custom behavior based on the statement's
+        content.<br />
+        The statement, represented as a JSON array in Calcium code, contains the block level as the
+        <i>first</i> element, which indicates the nesting level of the statement within the code
+        structure. It must be the number type.<br />
+      </p>
+    </div>
 
-          <h2>Applications</h2>
-          <div>
-            <ul>
-              <li>
-                <a href="https://0xcaf2.github.io/calcium-editor/en/">Calcium Editor</a> is built with
-                <a href="https://github.com/0xCAF2/calciumpy">calciumpy</a>
-                to execute the code which is generated by the block-based programming editor.
-              </li>
-            </ul>
-          </div>
-        </main>
-        <footer></footer>
-      </body>
-    </html>
+    <h2>Applications</h2>
+    <div>
+      <ul>
+        <li>
+          <a href="https://0xcaf2.github.io/calcium-editor/en/">Calcium Editor</a> is built with
+          <a href="https://github.com/0xCAF2/calciumpy">calciumpy</a>
+          to execute the code which is generated by the block-based programming editor.
+        </li>
+      </ul>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
